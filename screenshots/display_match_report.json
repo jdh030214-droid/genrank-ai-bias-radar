@@ -1,14 +1,14 @@
 {
   "meta": {
     "base": "https://genrank-ai-bias-radar.onrender.com",
-    "checked_at": "2026-12-21 12:46:58",
+    "checked_at": "2026-12-21 13:45:42",
     "mode": "live",
     "week_label": "2026-52",
     "week_start": "2026-12-20",
     "methodology_version": "7.2"
   },
-  "passed": 88,
-  "total": 88,
+  "passed": 124,
+  "total": 124,
   "ok": true,
   "checks": [
     {
@@ -414,6 +414,192 @@
       "ok": true
     },
     {
+      "check": "API versus 200",
+      "expected": "200",
+      "actual": "200",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 딥링크 브랜드 쌍 = API brand/rival",
+      "expected": "이디야 vs 컴포즈커피",
+      "actual": "이디야 vs 컴포즈커피",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 내 브랜드 점수",
+      "expected": "화면에 '8위 · 87.3점' 표시",
+      "actual": "'8위 · 87.3점' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 경쟁 브랜드 점수",
+      "expected": "화면에 '1위 · 194.1점' 표시",
+      "actual": "'1위 · 194.1점' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 우선 보강 AI 모델 = API priority_model",
+      "expected": "Naver AI Briefing -21.9%p",
+      "actual": "Naver AI Briefing",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 우선 보강 출처 유형 = API priority_type",
+      "expected": "커뮤니티 -16.9%p",
+      "actual": "커뮤니티",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 체크리스트 개수 = API checklist",
+      "expected": "5",
+      "actual": "5개",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 체크리스트 제목 = API checklist 제목",
+      "expected": "5개 동일",
+      "actual": "['Naver AI Briefing에서 컴포즈커피에게 21.9%p 뒤짐 — 이 모델부터 보강']",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 1순위 체크리스트 근거",
+      "expected": "화면에 '최근 4주 Naver AI Briefing 답변 32개 중 언급: 이디야 6회(18.8%) vs 컴포즈커피 ' 표시",
+      "actual": "'최근 4주 Naver AI Briefing 답변 32개 중 언급: 이디야 6회(18.8%) vs 컴포즈커피 ' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 1순위 체크리스트 확인 지표",
+      "expected": "화면에 '다음 주 Naver AI Briefing 언급률: 이디야 18.8% → 컴포즈커피 40.6%와의 격차 -21' 표시",
+      "actual": "'다음 주 Naver AI Briefing 언급률: 이디야 18.8% → 컴포즈커피 40.6%와의 격차 -21' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 맞춤 문구 수 = API snippets",
+      "expected": "4",
+      "actual": "4개",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 1:1 비교 문구 답변",
+      "expected": "화면에 '2026-52 기준 카페 및 베이커리 순위는 이디야 8위(87.3점) vs 컴포즈커피 1위(194.1점)입니' 표시",
+      "actual": "'2026-52 기준 카페 및 베이커리 순위는 이디야 8위(87.3점) vs 컴포즈커피 1위(194.1점)입니' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 마크다운 미리보기 = API markdown",
+      "expected": "4306자",
+      "actual": "미리보기 4306자",
+      "ok": true
+    },
+    {
+      "check": "시뮬레이터: 복사된 공략 메모 = API markdown",
+      "expected": "4306자",
+      "actual": "클립보드 4306자 / API 4306자, 동일=True",
+      "ok": true
+    },
+    {
+      "check": "API verify 200 · 전체 일치",
+      "expected": "all_match=True",
+      "actual": "200 · 34/34",
+      "ok": true
+    },
+    {
+      "check": "API verify: 30개 이상 · 5개 그룹(edition·score·mention_rate·lift·consensus)",
+      "expected": "5개 그룹",
+      "actual": "34개 · ['edition', 'score', 'mention_rate', 'lift', 'consensus']",
+      "ok": true
+    },
+    {
+      "check": "API verify: 원문 필드 edition·score·mention_rate·lift 포함",
+      "expected": "4종 포함",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 일치 수 요약",
+      "expected": "화면에 '34 / 34 항목 일치' 표시",
+      "actual": "'34 / 34 항목 일치' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 행 수 = API checks 수 · 일치 표시 모두 ✓ · 불일치 0",
+      "expected": "34행",
+      "actual": "행 34, ✓ 34, ✗ 0",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 그룹 5개 표시",
+      "expected": "5",
+      "actual": "5",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 'edition' 그룹 표시",
+      "expected": "표시",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 'score' 그룹 표시",
+      "expected": "표시",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 'mention_rate' 그룹 표시",
+      "expected": "표시",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 'lift' 그룹 표시",
+      "expected": "표시",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 'consensus' 그룹 표시",
+      "expected": "표시",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 에디션 원문 필드(week_start)",
+      "expected": "화면에 'rankings.week_start / rankings.meta.week_start' 표시",
+      "actual": "'rankings.week_start / rankings.meta.week_start' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 점수 원문 값(score)",
+      "expected": "화면에 'name=컴포즈커피 · score=194.1346 · rank=1' 표시",
+      "actual": "'name=컴포즈커피 · score=194.1346 · rank=1' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 언급률 원문 수식(mentions/trials)",
+      "expected": "화면에 'mentions/trials' 표시",
+      "actual": "'mentions/trials' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: lift 그룹 4항목 이상 · 원문 카운트 재계산 표시",
+      "expected": "≥4",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "대조 모달: 닫기",
+      "expected": "hidden",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "v3 시뮬레이터·대조 모달: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "[]",
+      "ok": true
+    },
+    {
       "check": "외식: 합의 헤드라인",
       "expected": "화면에 '1순위가 갈렸습니다 — 'BBQ' 2곳, 'BBQ (제너시스BBQ)' 1곳, '맘스터치' 1곳.' 표시",
       "actual": "'1순위가 갈렸습니다 — 'BBQ' 2곳, 'BBQ (제너시스BBQ)' 1곳, '맘스터치' 1곳.' 표시됨",
@@ -524,6 +710,36 @@
     {
       "check": "모바일 카테고리: 플레이북 카드 3개",
       "expected": "3",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "모바일 카테고리: 시뮬레이터 우선 보강 AI 모델",
+      "expected": "화면에 'Naver AI Briefing' 표시",
+      "actual": "'Naver AI Briefing' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "모바일 카테고리: 시뮬레이터 체크리스트 5개",
+      "expected": "5",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "모바일 대조 모달: 일치 수 요약",
+      "expected": "화면에 '34 / 34 항목 일치' 표시",
+      "actual": "'34 / 34 항목 일치' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "모바일 대조 모달: 행 수 = API checks 수",
+      "expected": "34",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "모바일: 가로 스크롤 없음(대조 모달 열림 상태)",
+      "expected": "scrollWidth<=390",
       "actual": "일치",
       "ok": true
     },

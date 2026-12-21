@@ -1,7 +1,7 @@
 {
   "base": "https://genrank-ai-bias-radar.onrender.com",
   "label": "live",
-  "started": "2026-12-21 12:48:23",
+  "started": "2026-12-21 13:45:58",
   "checks": [
     {
       "check": "desktop 홈: 가로 스크롤·요소 넘침·버튼 잘림 없음",
@@ -26,6 +26,30 @@
       "ok": true
     },
     {
+      "check": "v3 홈 히어로: 대상 사용자(카페·외식·생활 브랜드 마케터) 배지",
+      "expected": "카페·외식·생활 브랜드 마케터를 위한 포함",
+      "actual": "🎯 카페·외식·생활 브랜드 마케터를 위한",
+      "ok": true
+    },
+    {
+      "check": "v3 홈 히어로: 매주 월요일 자동 갱신 이유 배지",
+      "expected": "매주 월요일 새 에디션 자동 갱신 포함",
+      "actual": "🗓 매주 월요일 새 에디션마다 AI 추천 격차와 이번 주 실행 처방을 자동 갱신",
+      "ok": true
+    },
+    {
+      "check": "v3 홈: 주간 체크 카드 3단계",
+      "expected": "3",
+      "actual": "3개 · ['AI 1순위 합의 변화 2건 확인']",
+      "ok": true
+    },
+    {
+      "check": "v3 홈: 1:1 공략 시뮬레이터 브랜드 쌍 카드",
+      "expected": "4",
+      "actual": "4",
+      "ok": true
+    },
+    {
       "check": "desktop 카테고리 레이더: 가로 스크롤·요소 넘침·버튼 잘림 없음",
       "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
       "actual": "scrollWidth=1440/vw=1440, offenders=0, clipped=0",
@@ -39,6 +63,24 @@
       "check": "desktop 카테고리 레이더: 콘솔·페이지 오류 0건",
       "expected": "0",
       "actual": "0",
+      "ok": true
+    },
+    {
+      "check": "v3 카테고리: 1:1 시뮬레이터 → 실행 플레이북 → 진단 대시보드 순서",
+      "expected": "simulator<playbook<consensus",
+      "actual": "order=True",
+      "ok": true
+    },
+    {
+      "check": "v3 시뮬레이터: 우선 보강 AI 모델·출처 유형 카드 + 체크리스트 5개",
+      "expected": "모델·유형 값 + 5개",
+      "actual": "모델=Claude Haiku 5.5, 유형=포털, items=5",
+      "ok": true
+    },
+    {
+      "check": "v3 시뮬레이터: AI 모델별·출처 유형별 격차 표",
+      "expected": "2개",
+      "actual": "2",
       "ok": true
     },
     {
@@ -81,6 +123,54 @@
       "check": "플레이북: .md 파일 다운로드(내용=복사본)",
       "expected": "*.md, 내용 동일",
       "actual": "genrank-playbook-places-cafes-이디야-2026-52.md (3599자, 동일=True)",
+      "ok": true
+    },
+    {
+      "check": "v3 시뮬레이터: 체크리스트 체크 → 새로고침 후 유지(localStorage)",
+      "expected": "완료 1/5 유지",
+      "actual": "체크 후 완료 1/5 → 새로고침 완료 1/5, checked=True",
+      "ok": true
+    },
+    {
+      "check": "v3 시뮬레이터: 체크 초기화",
+      "expected": "완료 0/",
+      "actual": "완료 0/5",
+      "ok": true
+    },
+    {
+      "check": "v3 시뮬레이터: 브랜드 쌍 변경(이디야 vs 컴포즈커피) → 우선 보강 모델·유형 갱신",
+      "expected": "이디야 vs 컴포즈커피 + 새 우선순위",
+      "actual": "모델=Naver AI Briefing, 유형=커뮤니티",
+      "ok": true
+    },
+    {
+      "check": "v3 시뮬레이터: 공략 메모 마크다운 클립보드 복사",
+      "expected": "1:1 공략 시뮬레이터 마크다운",
+      "actual": "4306자, '# GenRank 1:1 공략 시뮬레이터 — 이디야 vs 컴포즈커피 (카페 및 베이커리) …'",
+      "ok": true
+    },
+    {
+      "check": "v3 대조 검증 모달: 요약·5개 그룹·30개 이상 항목 표시",
+      "expected": "5개 그룹, ≥30행, 불일치 0",
+      "actual": "그룹 5, 행 34, 불일치 0 · ✅ 화면 표시 수치 ↔ GenRank API v2 원문 대조 34 / 34 항목 일치 · 불일치 0건 카페 및 베이커리 이디야",
+      "ok": true
+    },
+    {
+      "check": "v3 대조 검증 모달: 현재 화면 브랜드 쌍 + 일치 수 표시",
+      "expected": "이디야 vs 컴포즈커피 · 항목 일치",
+      "actual": "✅ 화면 표시 수치 ↔ GenRank API v2 원문 대조 34 / 34 항목 일치 · 불일치 0건 카페 및 베이커리 이디야 vs 컴포즈커피",
+      "ok": true
+    },
+    {
+      "check": "v3 대조 검증 모달: 원문 필드(edition·score·mention_rate·lift) 노출",
+      "expected": "4종 필드 표시",
+      "actual": "fields=True",
+      "ok": true
+    },
+    {
+      "check": "v3 대조 검증 모달: 닫기",
+      "expected": "hidden",
+      "actual": "True",
       "ok": true
     },
     {
@@ -132,6 +222,28 @@
       "ok": true
     },
     {
+      "check": "mobile(390×844) API v2 대조 모달: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
+      "actual": "scrollWidth=390/vw=390, offenders=0, clipped=0",
+      "ok": true,
+      "detail": {
+        "offenders": [],
+        "clipped": []
+      }
+    },
+    {
+      "check": "mobile(390×844) API v2 대조 모달: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "0",
+      "ok": true
+    },
+    {
+      "check": "mobile: 대조 검증 모달 요약·행 표시",
+      "expected": "항목 일치 · ≥25행 · 불일치 0",
+      "actual": "행 34, 불일치 0 · ✅ 화면 표시 수치 ↔ GenRank API v2 원문 대조 34 / 34 항목 일치 · 불일치 0건 카페 ",
+      "ok": true
+    },
+    {
       "check": "mobile: 표 좌우 스크롤 안내 표시",
       "expected": "True",
       "actual": "table=True, hint=True",
@@ -155,7 +267,7 @@
     }
   ],
   "brand_id": "246b178b-9833-47b1-96ca-60ce0df8aa0e",
-  "passed": 21,
-  "total": 21,
+  "passed": 39,
+  "total": 39,
   "ok": true
 }
