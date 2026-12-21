@@ -663,6 +663,7 @@ body.modal-open { overflow: hidden; }
    ================================================================ */
 .service-oneliner { margin: 0; padding: 8px 16px; background: #10193f; color: #e6ecff; font-size: 13px; line-height: 1.5; text-align: center; border-bottom: 1px solid #2a376e; }
 .service-oneliner-name { font-weight: 800; color: #ffd66b; margin-right: 8px; }
+.service-oneliner-when { display: inline-block; margin-left: 10px; padding: 2px 9px; border-radius: 999px; background: rgba(255, 214, 107, .16); color: #ffd66b; font-weight: 800; }
 .workbench { border-color: #8fd8c8; background: linear-gradient(180deg, #f0fbf8 0%, #ffffff 300px); }
 .wb-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 6px 0 8px; }
 .wb-control { display: flex; flex-direction: column; gap: 4px; flex: 1 1 190px; min-width: 0; }
@@ -696,6 +697,7 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 680px) {
   .service-oneliner { padding: 8px 12px; font-size: 12px; line-height: 1.45; text-align: left; }
   .service-oneliner-name { display: block; margin: 0 0 2px; }
+  .service-oneliner-when { display: block; margin: 4px 0 0; padding: 0; background: none; }
   .wb-controls { align-items: stretch; }
   .wb-control { flex: 1 1 100%; }
   .wb-swap { width: 100% !important; }

@@ -200,9 +200,10 @@
       '<div class="hero-badges">' +
       '<span class="hero-badge hero-badge-persona">🎯 카페·외식 브랜드 마케터를 위한</span>' +
       '<span class="hero-badge hero-badge-weekly">🗓 매주 월요일 새 에디션마다 이번 주 공략 처방·체크리스트 자동 갱신</span>' +
+      '<span class="hero-badge hero-badge-when">⏱ 여는 순간: 새 메뉴·캠페인 방향을 정하기 전, 월요일 오전 주간 마케팅 회의에서 5분</span>' +
       '</div>' +
       "<h1>경쟁사보다 AI 추천에서 밀린 이유를,<br>이번 주 실행 체크리스트로 바꿉니다.</h1>" +
-      '<p class="hero-lead">카페·외식 브랜드 마케터를 위해 <strong>경쟁사 대비 AI 추천 격차를 1:1로 분석</strong>하고, 이번 주 바로 실행할 <strong>5단계 공략 체크리스트</strong>와 <strong>AI별 타깃 FAQ·비교 문구</strong>, 팀 공유용 <strong>마크다운 브리프</strong>를 만들어 주는 주간 AI 추천 공략 워크벤치입니다.</p>' +
+      '<p class="hero-lead">카페·외식 브랜드 마케터를 위해 <strong>경쟁사 대비 AI 추천 격차를 1:1로 분석</strong>하고, 이번 주 바로 실행할 <strong>5단계 공략 체크리스트</strong>와 <strong>AI별 타깃 FAQ·비교 문구</strong>, 팀 공유용 <strong>마크다운 브리프</strong>를 만들어 주는 주간 AI 추천 공략 워크벤치입니다. <strong>여는 순간</strong>은 새 메뉴·캠페인 방향을 정하기 전, 월요일 오전 주간 마케팅 회의에서 5분입니다.</p>' +
       '<div class="hero-cta">' +
       '<button type="button" class="btn btn-light" id="hero-sim-cta" data-target="workbench">⚔ 지금 내 브랜드 vs 경쟁사 1:1 공략 시작</button>' +
       '<a class="btn hero-btn-ghost" href="#/category/' + safeId(cat0.key) + '">📊 ' + esc(cat0.name_ko) + ' 전체 레이더·근거 데이터</a>' +
