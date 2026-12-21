@@ -1,0 +1,19 @@
+# Render Blueprint — https://render.com 에서 이 저장소를 연결하면 이 파일로 웹 서비스를 만듭니다.
+# 1) New + → Blueprint → 저장소 선택  2) 대시보드에서 GENRANK_API_KEY 값을 직접 입력(저장소에 넣지 않음)  3) Deploy
+services:
+  - type: web
+    name: genrank-ai-bias-radar
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GENRANK_API_KEY
+        sync: false          # 값을 대시보드에서 직접 입력 (비밀값)
+      - key: GENRANK_LANGUAGE
+        value: ko
+      - key: GENRANK_RATE_LIMIT_PER_MINUTE
+        value: "20"
+      - key: CACHE_TTL_MINUTES
+        value: "720"

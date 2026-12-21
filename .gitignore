@@ -1,0 +1,27 @@
+# 비밀값 — API 키가 저장소에 커밋되지 않도록 한다
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# 런타임 캐시 (API 응답 캐시는 커밋하지 않음)
+cache/api/*.json
+cache/api/*.tmp
+cache/*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# 운영체제·에디터·로그
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
