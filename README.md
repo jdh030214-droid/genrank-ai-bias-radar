@@ -9,7 +9,7 @@
 >
 > 🔗 **GitHub 공개 저장소**: https://github.com/jdh030214-droid/genrank-ai-bias-radar
 > 🚀 **배포(실시간 동작, Render)**: https://genrank-ai-bias-radar.onrender.com
-> 🎬 **시연 영상 v3**: `demo_v3.mp4` (1920×1080, 65~75초 · YouTube 공개 업로드: https://youtu.be/__V3__) · v2: https://youtu.be/Dh6hsiTkPi4 · v1: https://youtu.be/bANLeVH0tBk (저장소에는 용량 때문에 영상 파일 미포함)
+> 🎬 **시연 영상 v3**: `demo_v3.mp4` (1920×1080, 71.5초 — 홈 히어로·주간 체크 카드 → 1:1 공략 시뮬레이터 → 체크리스트·맞춤 문구 → API v2 대조 모달 → 모바일 390×844 → 429/503 폴백·복구, YouTube 공개 업로드: https://youtu.be/CKILQDM6Uw4) · v2: https://youtu.be/Dh6hsiTkPi4 · v1: https://youtu.be/bANLeVH0tBk (저장소에는 용량 때문에 영상 파일 미포함)
 
 ---
 
