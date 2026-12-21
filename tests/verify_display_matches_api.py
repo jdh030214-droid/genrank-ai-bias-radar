@@ -97,6 +97,9 @@ def main() -> int:
     st_hl, highlights = api_get(base, "/api/highlights")
     st_pb_ediya, pb_ediya = api_get(base, "/api/categories/places-cafes/playbook?brand=" + urllib.parse.quote("이디야"))
     st_pb_404, pb_404 = api_get(base, "/api/categories/places-cafes/playbook?brand=no-such-brand")
+    q_brand, q_rival = urllib.parse.quote("이디야"), urllib.parse.quote("컴포즈커피")
+    st_vs, versus = api_get(base, f"/api/categories/places-cafes/versus?brand={q_brand}&rival={q_rival}")
+    st_vf, verify = api_get(base, f"/api/categories/places-cafes/verify?brand={q_brand}&rival={q_rival}")
     st_es, es = api_get(base, "/api/entities/search?q=" + urllib.parse.quote("맘스터치"))
     entity_id = es["entities"][0]["id"]
     st_ent, ent = api_get(base, f"/api/entities/{urllib.parse.quote(entity_id)}/radar")
@@ -231,6 +234,82 @@ def main() -> int:
                   st_pb_404 == 404 and pb_404.get("error", {}).get("code") == "NOT_FOUND",
                   f"{st_pb_404} {pb_404.get('error', {}).get('code')}")
 
+        # ------------------------------------------------------------ v3 1:1 공략 시뮬레이터 (딥링크: 이디야 vs 컴포즈커피)
+        ck.expect("API versus 200", 200, st_vs == 200 and versus.get("available") is True, str(st_vs))
+        page.goto(base + "/#/category/places-cafes?brand=" + q_brand + "&rival=" + q_rival + "&sim=1", wait_until="networkidle", timeout=120000)
+        page.wait_for_selector("#section-simulator .sim-item", timeout=90000)
+        page.wait_for_function("() => (document.querySelector('#sim-body .sim-stat.me .sim-stat-value') || {}).textContent === '이디야'", timeout=30000)
+        page.wait_for_function("() => (document.querySelector('#sim-body .sim-stat.rival .sim-stat-value') || {}).textContent === '컴포즈커피'", timeout=30000)
+        page.wait_for_timeout(400)
+        sim_dom = page.locator("#section-simulator").inner_text()
+        ck.expect("시뮬레이터: 딥링크 브랜드 쌍 = API brand/rival", "이디야 vs 컴포즈커피",
+                  versus["brand"]["name"] == "이디야" and versus["rival"]["name"] == "컴포즈커피" and "이디야" in sim_dom and "컴포즈커피" in sim_dom,
+                  f"{versus['brand']['name']} vs {versus['rival']['name']}")
+        ck.text_has("시뮬레이터: 내 브랜드 점수", sim_dom, f"{versus['brand']['rank']}위 · {fmt_num(versus['brand']['score'])}점")
+        ck.text_has("시뮬레이터: 경쟁 브랜드 점수", sim_dom, f"{versus['rival']['rank']}위 · {fmt_num(versus['rival']['score'])}점")
+        pm_api, pt_api = versus["priority_model"], versus["priority_type"]
+        prio_dom = page.locator("#sim-prio-model").inner_text()
+        ck.expect("시뮬레이터: 우선 보강 AI 모델 = API priority_model", f"{pm_api['name']} {pm_api['gap_pp']:+.1f}%p",
+                  pm_api["name"] in prio_dom and f"{pm_api['gap_pp']:+.1f}%p" in prio_dom,
+                  prio_dom.split("\n")[1] if "\n" in prio_dom else prio_dom[:60])
+        type_dom = page.locator("#sim-prio-type").inner_text()
+        ck.expect("시뮬레이터: 우선 보강 출처 유형 = API priority_type", f"{pt_api['label']} {pt_api['gap_pp']:+.1f}%p",
+                  pt_api["label"] in type_dom and f"{pt_api['gap_pp']:+.1f}%p" in type_dom,
+                  type_dom.split("\n")[1] if "\n" in type_dom else type_dom[:60])
+        ck.expect("시뮬레이터: 체크리스트 개수 = API checklist", len(versus["checklist"]), page.locator("#sim-checklist .sim-item").count() == len(versus["checklist"]),
+                  f"{page.locator('#sim-checklist .sim-item').count()}개")
+        sim_titles = page.locator("#sim-checklist .sim-item-title").all_inner_texts()
+        ck.expect("시뮬레이터: 체크리스트 제목 = API checklist 제목", "5개 동일",
+                  sim_titles == [c["title"] for c in versus["checklist"]], str(sim_titles[:1]))
+        ck.text_has("시뮬레이터: 1순위 체크리스트 근거", sim_dom, versus["checklist"][0]["evidence"][0])
+        ck.text_has("시뮬레이터: 1순위 체크리스트 확인 지표", sim_dom, versus["checklist"][0]["metric"])
+        ck.expect("시뮬레이터: 맞춤 문구 수 = API snippets", len(versus["snippets"]),
+                  page.locator("#sim-body .sim-snippet-copy").count() == len(versus["snippets"]), f"{page.locator('#sim-body .sim-snippet-copy').count()}개")
+        ck.text_has("시뮬레이터: 1:1 비교 문구 답변", sim_dom, versus["snippets"][0]["answer"])
+        sim_md = page.locator("#sim-md-preview").text_content() or ""
+        ck.expect("시뮬레이터: 마크다운 미리보기 = API markdown", f"{len(versus['markdown'])}자",
+                  sim_md.strip() == versus["markdown"].strip(), f"미리보기 {len(sim_md.strip())}자")
+        page.click("#sim-copy-md")
+        page.wait_for_timeout(350)
+        sim_clip = page.evaluate("() => navigator.clipboard.readText()")
+        ck.expect("시뮬레이터: 복사된 공략 메모 = API markdown", f"{len(versus['markdown'])}자", sim_clip == versus["markdown"],
+                  f"클립보드 {len(sim_clip)}자 / API {len(versus['markdown'])}자, 동일={sim_clip == versus['markdown']}")
+
+        # ------------------------------------------------------------ v3 API v2 실데이터 대조 검증 모달
+        vf_sum = verify.get("summary") or {}
+        ck.expect("API verify 200 · 전체 일치", "all_match=True", st_vf == 200 and vf_sum.get("all_match") is True,
+                  f"{st_vf} · {vf_sum.get('matched')}/{vf_sum.get('total')}")
+        ck.expect("API verify: 30개 이상 · 5개 그룹(edition·score·mention_rate·lift·consensus)", "5개 그룹",
+                  vf_sum.get("total", 0) >= 30 and all(g in (vf_sum.get("groups") or {}) for g in ("edition", "score", "mention_rate", "lift", "consensus")),
+                  f"{vf_sum.get('total')}개 · {list((vf_sum.get('groups') or {}).keys())}")
+        vf_fields = " ".join(c["raw_field"] for c in verify.get("checks", []))
+        ck.expect("API verify: 원문 필드 edition·score·mention_rate·lift 포함", "4종 포함",
+                  all(k in vf_fields for k in ("week_start", "score", "mentions/trials", "graph.sources.links")))
+        page.click("#cat-verify-btn")
+        page.wait_for_selector(".verify-summary", timeout=30000)
+        page.wait_for_timeout(400)
+        v_sum_dom = page.locator(".verify-summary").inner_text()
+        ck.text_has("대조 모달: 일치 수 요약", v_sum_dom, f"{vf_sum.get('total')} / {vf_sum.get('total')} 항목 일치")
+        v_rows = page.locator(".verify-table tbody tr").count()
+        v_ok = page.locator(".v-match.ok").count()
+        v_no = page.locator(".v-match.no").count()
+        ck.expect("대조 모달: 행 수 = API checks 수 · 일치 표시 모두 ✓ · 불일치 0", f"{vf_sum.get('total')}행",
+                  v_rows == vf_sum.get("total") and v_ok == v_rows and v_no == 0, f"행 {v_rows}, ✓ {v_ok}, ✗ {v_no}")
+        ck.expect("대조 모달: 그룹 5개 표시", 5, page.locator(".verify-group").count() == 5, str(page.locator(".verify-group").count()))
+        v_body = page.locator("#verify-body").inner_text()
+        for grp in ("edition", "score", "mention_rate", "lift", "consensus"):
+            ck.expect(f"대조 모달: '{grp}' 그룹 표시", "표시", page.locator(f".verify-group[data-group='{grp}']").count() == 1)
+        first_ed = next(c for c in verify["checks"] if c["id"] == "edition-week-start")
+        ck.text_has("대조 모달: 에디션 원문 필드(week_start)", v_body, first_ed["raw_field"])
+        ck.text_has("대조 모달: 점수 원문 값(score)", v_body, str(next(c for c in verify["checks"] if c["group"] == "score")["raw_value"]))
+        ck.text_has("대조 모달: 언급률 원문 수식(mentions/trials)", v_body, "mentions/trials")
+        ck.expect("대조 모달: lift 그룹 4항목 이상 · 원문 카운트 재계산 표시", "≥4",
+                  (vf_sum.get("groups", {}).get("lift", {}).get("total", 0) >= 4) and "graph.sources.links" in v_body)
+        page.click("#verify-close")
+        page.wait_for_timeout(200)
+        ck.expect("대조 모달: 닫기", "hidden", page.locator("#verify-modal").is_hidden())
+        ck.expect("v3 시뮬레이터·대조 모달: 콘솔·페이지 오류 0건", 0, len(errors) == 0, str(errors[:2]))
+
         # 외식 카테고리도 대조
         page.goto(base + "/#/category/services-restaurant-brands", wait_until="networkidle", timeout=120000)
         page.wait_for_selector("#section-playbook .pb-card", timeout=90000)
@@ -277,6 +356,17 @@ def main() -> int:
         ck.text_has("모바일 카테고리: 합의 판정", mdom, fq["verdict"])
         ck.text_has("모바일 카테고리: 플레이북 1순위 처방", mdom, pb["prescriptions"][0]["title"])
         ck.expect("모바일 카테고리: 플레이북 카드 3개", 3, mp.locator("#section-playbook .pb-card").count() == 3)
+        ck.text_has("모바일 카테고리: 시뮬레이터 우선 보강 AI 모델", mdom, versus["priority_model"]["name"])
+        ck.expect("모바일 카테고리: 시뮬레이터 체크리스트 5개", len(versus["checklist"]), mp.locator("#sim-checklist .sim-item").count() == len(versus["checklist"]))
+        mp.locator("#cat-verify-btn").scroll_into_view_if_needed()
+        mp.click("#cat-verify-btn")
+        mp.wait_for_selector(".verify-summary", timeout=30000)
+        mp.wait_for_timeout(300)
+        ck.text_has("모바일 대조 모달: 일치 수 요약", mp.locator(".verify-summary").inner_text(), f"{vf_sum.get('total')} / {vf_sum.get('total')} 항목 일치")
+        ck.expect("모바일 대조 모달: 행 수 = API checks 수", vf_sum.get("total"), mp.locator(".verify-table tbody tr").count() == vf_sum.get("total"))
+        ck.expect("모바일: 가로 스크롤 없음(대조 모달 열림 상태)", "scrollWidth<=390", mp.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"))
+        mp.click("#verify-close")
+        mp.wait_for_timeout(150)
         ck.expect("모바일: 가로 스크롤 없음", "scrollWidth<=390", mp.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"))
         ck.expect("모바일: 콘솔·페이지 오류 0건", 0, len(merrors) == 0, str(merrors[:2]))
         mctx.close()

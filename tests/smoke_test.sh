@@ -77,6 +77,23 @@ assert_json "playbook: 브랜드 전환(이디야) + 마크다운" "d['brand']['
 check "GET playbook 없는 브랜드 → 404" 404 --get --data-urlencode "brand=no-such-brand" "$BASE/api/categories/places-cafes/playbook"
 assert_json "playbook 404 형식" "d['ok'] is False and d['error']['code']=='NOT_FOUND'"
 
+check "GET /api/categories/places-cafes/versus" 200 "$BASE/api/categories/places-cafes/versus"
+assert_json "versus: 기본 브랜드 vs 경쟁 + 우선순위 모델·유형 + 체크리스트 5" "d['available'] and d['brand']['name']=='컴포즈커피' and d['rival']['name']=='투썸' and d['priority_model'] and d['priority_type'] and len(d['checklist'])==5 and d['attribution']=='출처: GenRank.com'"
+assert_json "versus: 체크리스트 id·근거·실행·지표 완비" "all(c['id'] and c['title'] and c['evidence'] and c['action'] and c['metric'] for c in d['checklist'])"
+
+check "GET versus?brand=이디야&rival=컴포즈커피" 200 --get --data-urlencode "brand=이디야" --data-urlencode "rival=컴포즈커피" "$BASE/api/categories/places-cafes/versus"
+assert_json "versus: 브랜드 쌍 전환(이디야 vs 컴포즈커피) + 마크다운" "d['brand']['name']=='이디야' and d['rival']['name']=='컴포즈커피' and d['priority_model']['name'] and '출처: GenRank.com' in d['markdown'] and len(d['snippets'])>=4"
+
+check "GET versus 같은 브랜드 → 404" 404 --get --data-urlencode "brand=이디야" --data-urlencode "rival=이디야" "$BASE/api/categories/places-cafes/versus"
+assert_json "versus 404 형식" "d['ok'] is False and d['error']['code']=='NOT_FOUND'"
+
+check "GET /api/categories/places-cafes/verify" 200 "$BASE/api/categories/places-cafes/verify"
+assert_json "verify: summary 전체 일치 + 5개 그룹" "d['summary']['total']>=25 and d['summary']['all_match'] is True and all(g in d['summary']['groups'] for g in ['edition','score','mention_rate','lift','consensus'])"
+assert_json "verify: 화면·원문 필드(edition, score, mention_rate, lift) 포함" "any('week_start' in c['raw_field'] for c in d['checks']) and any(c['group']=='score' for c in d['checks']) and any('mentions/trials' in c['raw_field'] for c in d['checks']) and any(c['group']=='lift' for c in d['checks'])"
+
+check "GET verify?brand=이디야&rival=컴포즈커피" 200 --get --data-urlencode "brand=이디야" --data-urlencode "rival=컴포즈커피" "$BASE/api/categories/places-cafes/verify"
+assert_json "verify: 브랜드 쌍 지정 시 30개 이상 + 전체 일치" "d['brand']['name']=='이디야' and d['rival']['name']=='컴포즈커피' and d['summary']['total']>=30 and d['summary']['all_match'] is True"
+
 check "GET /api/categories/services-restaurant-brands/radar" 200 "$BASE/api/categories/services-restaurant-brands/radar"
 assert_json "외식: 만장일치 버거킹 + fchamall 출처 쏠림" "d['focus_question']['consensus']['consensus_pick']['name']=='버거킹' and any(l['domain']=='fchamall.com' for l in d['source_trace']['top_lifts'])"
 

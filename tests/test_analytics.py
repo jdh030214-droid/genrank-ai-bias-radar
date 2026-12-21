@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from app import analytics as A  # noqa: E402
+from app import versus as V  # noqa: E402
 from app.cache import FileCache  # noqa: E402
 from app.client import GenRankClient  # noqa: E402
 from app.config import Config  # noqa: E402
@@ -535,6 +536,107 @@ class PlaybookAndHighlightsTests(unittest.TestCase):
         home = self.service.home()
         self.assertIn("highlights", home)
         self.assertEqual(len(home["highlights"]["items"]), 3)
+
+
+class VersusAndVerifyTests(unittest.TestCase):
+    """3차 개선(v3.0): 경쟁 브랜드 1:1 공략 시뮬레이터 + API v2 실데이터 대조 검증."""
+
+    @classmethod
+    def setUpClass(cls):
+        from app.config import load_config
+        os.environ["GENRANK_API_KEY"] = ""
+        cfg = load_config()
+        cls.service = RadarService(GenRankClient(cfg, backend=DemoBackend("ko")), cfg)
+        cls.fixtures = ROOT / "tests" / "fixtures"
+
+    def _live(self, name):
+        return json.loads((self.fixtures / name).read_text(encoding="utf-8"))
+
+    def test_versus_live_2026_52_cafe_challenger(self):
+        radar = self._live("live_2026_52_places_cafes_radar.json")
+        v = V.build_rival_simulator(radar, "이디야", "컴포즈커피")
+        self.assertTrue(v["available"])
+        self.assertEqual((v["brand"]["name"], v["brand"]["rank"]), ("이디야", 8))
+        self.assertEqual((v["rival"]["name"], v["rival"]["rank"]), ("컴포즈커피", 1))
+        pm = v["priority_model"]
+        self.assertEqual(pm["name"], "Naver AI Briefing")
+        self.assertAlmostEqual(pm["gap_pp"], -21.9, places=1)
+        self.assertEqual(pm["status"], "behind")
+        self.assertIn("a-ha.io", pm["channels"])
+        pt = v["priority_type"]
+        self.assertEqual(pt["label"], "커뮤니티")
+        self.assertAlmostEqual(pt["gap_pp"], -16.9, places=1)
+        self.assertEqual([c["kind"] for c in v["checklist"]], ["weak_ai", "source_gap", "consensus", "strength", "weekly"])
+        self.assertEqual(len(v["checklist"]), 5)
+        self.assertTrue(all(c["id"] and c["title"] and c["action"] and c["metric"] for c in v["checklist"]))
+        self.assertIn("21.9%p", v["checklist"][0]["title"])
+        self.assertIn("커뮤니티", v["checklist"][1]["title"])
+        self.assertIn("1순위 탈환", v["checklist"][2]["title"])
+        self.assertGreaterEqual(len(v["snippets"]), 4)
+        self.assertIn("이디야 8위(87.3점)", v["snippets"][0]["answer"])
+        self.assertIn("# GenRank 1:1 공략 시뮬레이터 — 이디야 vs 컴포즈커피", v["markdown"])
+        self.assertIn("출처: GenRank.com", v["markdown"])
+        self.assertIn("2026-52", v["markdown"])
+
+    def test_versus_live_2026_52_cafe_leader_and_same_brand(self):
+        radar = self._live("live_2026_52_places_cafes_radar.json")
+        v = V.build_rival_simulator(radar, "컴포즈커피", "이디야")
+        pm = v["priority_model"]
+        self.assertEqual(pm["name"], "Naver AI Tab")
+        self.assertEqual(pm["status"], "ahead")
+        self.assertAlmostEqual(pm["gap_pp"], 3.1, places=1)
+        self.assertIn("방어", v["checklist"][0]["kind_label"])
+        self.assertEqual(v["checklist"][2]["kind_label"], "핵심 질문 1순위 방어")
+        self.assertEqual(v["checklist"][1]["source_type"], "public")
+        with self.assertRaises(LookupError):
+            V.build_rival_simulator(radar, "이디야", "이디야")
+
+    def test_versus_live_2026_52_restaurant(self):
+        radar = self._live("live_2026_52_restaurant_radar.json")
+        v = V.build_rival_simulator(radar, "버거킹", "맘스터치")
+        self.assertEqual((v["brand"]["rank"], v["rival"]["rank"]), (3, 1))
+        pm = v["priority_model"]
+        self.assertEqual(pm["name"], "Naver AI Briefing")
+        self.assertAlmostEqual(pm["gap_pp"], -12.5, places=1)
+        pt = v["priority_type"]
+        self.assertEqual(pt["label"], "언론")
+        self.assertAlmostEqual(pt["shortfall_pp"], 14.0, places=1)
+        self.assertIn("1순위 탈환", v["checklist"][2]["title"])
+
+    def test_versus_service_demo_default_switch_and_404(self):
+        radar = self.service.category_radar("places-cafes")
+        v = radar["versus"]
+        self.assertTrue(v["available"])
+        self.assertEqual((v["brand"]["name"], v["rival"]["name"]), ("컴포즈커피", "투썸"))
+        self.assertEqual(len(v["checklist"]), 5)
+        v2 = self.service.category_versus("places-cafes", "이디야", "컴포즈커피")
+        self.assertEqual((v2["brand"]["name"], v2["rival"]["name"]), ("이디야", "컴포즈커피"))
+        self.assertIn("출처: GenRank.com", v2["markdown"])
+        with self.assertRaises(ServiceError) as ctx:
+            self.service.category_versus("places-cafes", "no-such")
+        self.assertEqual(ctx.exception.status, 404)
+        with self.assertRaises(ServiceError) as ctx2:
+            self.service.category_versus("places-cafes", "이디야", "이디야")
+        self.assertEqual(ctx2.exception.status, 404)
+
+    def test_verify_demo_service_all_match(self):
+        v = self.service.category_verify("places-cafes", "이디야", "컴포즈커피")
+        s = v["summary"]
+        self.assertGreaterEqual(s["total"], 30)
+        self.assertTrue(s["all_match"], f"failed={[c for c in v['checks'] if not c['match']]}")
+        for g in ("edition", "score", "mention_rate", "lift", "consensus"):
+            self.assertIn(g, s["groups"])
+            self.assertGreater(s["groups"][g]["total"], 0)
+        fields = " ".join(c["raw_field"] for c in v["checks"])
+        self.assertIn("week_start", fields)
+        self.assertIn("score", fields)
+        self.assertIn("mentions/trials", fields)
+        lift_checks = [c for c in v["checks"] if c["group"] == "lift"]
+        self.assertTrue(lift_checks)
+        self.assertTrue(any("÷" in c["raw_field"] or "×" in c["raw_value"] for c in lift_checks))
+        self.assertTrue(any("측정 주차" in c["screen"] for c in v["checks"]))
+        self.assertTrue(any("%" in c["screen"] for c in v["checks"] if c["group"] == "mention_rate"))
+        self.assertTrue(any("×" in c["screen"] for c in v["checks"] if c["group"] == "lift"))
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@
         <span class="brand-name">AI 편향·합의 레이더</span>
       </a>
       <div class="topbar-meta">
+        <button type="button" class="pill pill-verify" id="verify-open" aria-label="API v2 실데이터 대조 검증 열기">🔍 API v2 대조 검증</button>
         <span class="pill pill-week" id="week-pill" hidden></span>
         <span class="pill pill-source">출처: GenRank.com</span>
         <span class="pill pill-mode" id="mode-pill" hidden></span>
@@ -44,6 +45,21 @@
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="verify-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="verify-title">
+    <div class="modal-backdrop" data-verify-close="1"></div>
+    <div class="modal-panel" role="document">
+      <div class="modal-head">
+        <div>
+          <div class="modal-eyebrow">GenRank API v2 원문 응답 필드 · 실시간 대조</div>
+          <h2 id="verify-title" class="modal-title">🔍 API v2 실데이터 대조 검증</h2>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="verify-close" aria-label="대조 검증 닫기">✕ 닫기</button>
+      </div>
+      <div id="verify-body" class="modal-body"></div>
+    </div>
+  </div>
+
   <script src="/charts.js"></script>
   <script src="/app.js"></script>
 </body>

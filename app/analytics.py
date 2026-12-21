@@ -32,7 +32,7 @@ def particle(word: str, pair: str) -> str:
         has_batchim = last in "013678"
     elif last.isascii() and last.isalpha():
         # 영어 이름의 마지막 자음 소리(b·k·l·m·n·p·r)는 받침이 있는 것으로 본다. (Tab→은, .com→은)
-        has_batchim = last.lower() in "bklmnpr"
+        has_batchim = last.lower() in "bklmnprg"
     else:
         has_batchim = False
     return with_b if has_batchim else without_b

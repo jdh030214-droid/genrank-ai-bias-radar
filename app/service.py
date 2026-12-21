@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from . import analytics as A
+from . import versus as V
 from .client import Fetched, GenRankClient
 from .config import Config
 from .genrank_api import ApiError
@@ -523,6 +524,12 @@ class RadarService:
         except Exception as exc:  # noqa: BLE001 - 플레이북 실패가 레이더 전체를 막지 않게
             result["playbook"] = {"available": False, "ok": False, "brands": [], "prescriptions": [],
                                   "snippets": [], "markdown": "", "note": f"실행 플레이북을 만들지 못했습니다: {exc}"}
+        # 3차 개선: 경쟁 브랜드 1:1 공략 시뮬레이터 기본값(1순위 vs 2순위)을 함께 싣는다.
+        try:
+            result["versus"] = V.build_rival_simulator(result)
+        except Exception as exc:  # noqa: BLE001 - 시뮬레이터 실패가 레이더 전체를 막지 않게
+            result["versus"] = {"available": False, "ok": False, "brands": [], "checklist": [],
+                                 "snippets": [], "markdown": "", "note": f"1:1 시뮬레이터를 만들지 못했습니다: {exc}"}
         return result
 
     # ------------------------------------------------------------- playbook
@@ -542,6 +549,54 @@ class RadarService:
         playbook["category_key"] = key
         playbook["partial"] = radar.get("partial") or []
         return playbook
+
+    # ------------------------------------------------------------ versus
+    def category_versus(self, key: str, brand: Optional[str] = None, rival: Optional[str] = None) -> dict:
+        """내 브랜드 vs 목표 경쟁 브랜드 1:1 공략 시뮬레이터."""
+        radar = self.category_radar(key)
+        try:
+            payload = V.build_rival_simulator(radar, brand, rival)
+        except LookupError:
+            ref = brand if brand else rival
+            raise ServiceError(404, "NOT_FOUND",
+                               f"'{ref}' 브랜드를 이 카테고리의 1:1 비교에서 찾을 수 없습니다. 브랜드 목록에서 선택해 주세요.")
+        payload = dict(payload)
+        payload.setdefault("ok", bool(payload.get("available")))
+        payload["mode"] = self.config.mode
+        payload["demo"] = self.config.demo_mode
+        payload["attribution"] = ATTRIBUTION
+        payload["category_key"] = key
+        payload["partial"] = radar.get("partial") or []
+        return payload
+
+    # ------------------------------------------------------------ verify
+    def category_verify(self, key: str, brand: Optional[str] = None, rival: Optional[str] = None) -> dict:
+        """화면 수치 ↔ GenRank API v2 원문 응답 필드 대조 검증 페이로드."""
+        radar = self.category_radar(key)
+        raw: dict[str, Any] = {}
+        partial: list[dict] = []
+        paths = {
+            "rankings": (f"/categories/{key}/rankings", {"limit": 50}),
+            "matrix": (f"/categories/{key}/matrix", {"limit": 15}),
+            "citations": (f"/categories/{key}/citations", {"limit": 12, "urls": 2}),
+            "graph": (f"/categories/{key}/graph", {"nodes": 40, "min_answers": 2, "domains": 12}),
+        }
+        for name, (path, params) in paths.items():
+            fetched = self._safe_fetch(path, params, partial, name)
+            raw[name] = _as_dict(fetched.body) if fetched else {}
+        focus_slug = radar.get("focus_slug")
+        if focus_slug:
+            qf = self._safe_fetch(f"/questions/{focus_slug}/results", {}, partial, "question")
+            raw["question"] = _as_dict(qf.body) if qf else {}
+        else:
+            raw["question"] = {}
+        payload = V.build_verify_checks(radar, raw, brand, rival)
+        payload["category_key"] = key
+        payload["mode"] = self.config.mode
+        payload["demo"] = self.config.demo_mode
+        payload["attribution"] = ATTRIBUTION
+        payload["partial"] = partial
+        return payload
 
     # --------------------------------------------------------- entity radar
     def entity_radar(self, identifier: str) -> dict:
