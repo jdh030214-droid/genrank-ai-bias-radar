@@ -9,6 +9,7 @@
 >
 > 🔗 **GitHub 공개 저장소**: https://github.com/jdh030214-droid/genrank-ai-bias-radar
 > 🖼 **실제 화면 (실 API 2026-52주, headless Chromium 캡처)**: [홈](docs/screenshots/home.png) · [AI 합의 vs 편향](docs/screenshots/category_consensus.png) · [AI별 언급 지형](docs/screenshots/category_bias.png) · [인용 출처 역추적](docs/screenshots/category_sources.png) · [4주 모멘텀](docs/screenshots/category_momentum.png) · [동시 언급 지도](docs/screenshots/category_comentions.png) · [브랜드 진단](docs/screenshots/brand.png)
+> 🎬 **시연 영상**: `demo_v1.mp4` (1920×1080, 약 64초 — 실제 `server.py` 실API 화면을 녹화하고 자막·내레이션을 입힌 작품 사용 시연, YouTube 공개 업로드용이라 저장소에는 용량 때문에 포함하지 않음)
 
 ---
 

@@ -105,6 +105,13 @@
     updateHeader({ week_start: edition.week_start, week_label: edition.week_label }, state.status);
   }
 
+  function ensureStatus() {
+    // 홈을 거치지 않고 카테고리·브랜드 주소로 바로 들어와도 모드 표시(실데이터/데모)가 채워지도록
+    if (state.status) return Promise.resolve(state.status);
+    return fetchJSON("/api/status").then(function (status) { state.status = status; return status; })
+      .catch(function () { return null; });
+  }
+
   function loadingPage(title, sub) {
     return '<div class="page-head"><div class="crumbs"><a href="#/">← 홈</a></div>' +
       '<h1 class="page-title">' + esc(title) + '</h1>' +
@@ -293,7 +300,8 @@
   function renderCategory(key, seq) {
     state.categoryKey = key;
     view.innerHTML = loadingPage("카테고리 레이더", "AI 6곳의 답변 차이·인용 출처·4주 추이를 엮는 중입니다…");
-    return fetchJSON("/api/categories/" + encodeURIComponent(key) + "/radar").then(function (data) {
+    return Promise.all([fetchJSON("/api/categories/" + encodeURIComponent(key) + "/radar"), ensureStatus()]).then(function (res) {
+      var data = res[0];
       if (seq !== requestSeq) return;
       state.categoryData = data;
       document.title = data.category.name_ko + " · AI 편향·합의 레이더";
@@ -733,7 +741,8 @@
   /* ---------------------------------------------------------------- brand */
   function renderBrand(identifier, seq) {
     view.innerHTML = loadingPage("브랜드 진단", "브랜드 프로필과 AI별 순위·출처를 불러오는 중입니다…");
-    return fetchJSON("/api/entities/" + encodeURIComponent(identifier) + "/radar").then(function (data) {
+    return Promise.all([fetchJSON("/api/entities/" + encodeURIComponent(identifier) + "/radar"), ensureStatus()]).then(function (res) {
+      var data = res[0];
       if (seq !== requestSeq) return;
       document.title = data.entity.name + " · 브랜드 진단 · AI 편향·합의 레이더";
       updateWeekFromEdition(data.edition);

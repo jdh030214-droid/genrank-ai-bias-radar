@@ -57,6 +57,9 @@ button, select, input { font: inherit; color: inherit; }
 
 :focus-visible { outline: 3px solid rgba(61, 79, 224, .45); outline-offset: 2px; border-radius: 6px; }
 
+/* hidden 속성은 .pill 같은 display 규칙보다 항상 우선 */
+[hidden] { display: none !important; }
+
 /* ---------- top bar ---------- */
 .topbar {
   position: sticky; top: 0; z-index: 40;

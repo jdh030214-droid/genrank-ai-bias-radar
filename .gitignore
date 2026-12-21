@@ -25,3 +25,6 @@ Thumbs.db
 *.log
 .idea/
 .vscode/
+
+# 시연 영상 (YouTube 공개 업로드용 — 저장소에는 용량 때문에 넣지 않음)
+/demo_v1.mp4
