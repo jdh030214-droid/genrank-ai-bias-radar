@@ -1,7 +1,7 @@
 {
   "meta": {
-    "base": "http://127.0.0.1:8816",
-    "checked_at": "2026-12-21 14:24:56",
+    "base": "https://genrank-ai-bias-radar.onrender.com",
+    "checked_at": "2026-12-21 14:29:46",
     "mode": "live",
     "week_label": "2026-52",
     "week_start": "2026-12-20",

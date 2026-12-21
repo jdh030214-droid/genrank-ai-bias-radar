@@ -17,7 +17,7 @@
 >
 > 🔗 **GitHub 공개 저장소**: https://github.com/jdh030214-droid/genrank-ai-bias-radar
 > 🚀 **배포(실시간 동작, Render)**: https://genrank-ai-bias-radar.onrender.com
-> 🎬 **시연 영상 v4**: `demo_v4.mp4` (1920×1080, 60~70초 — 첫 화면 워크벤치 ① 선택 → ② 처방·FAQ 문구 → ③ 체크리스트·진행 바·마크다운 브리프 → 접이식 근거 데이터·API v2 대조 → 모바일 390×844 → 429/503 폴백·복구, YouTube 공개 업로드: {{V4_YOUTUBE_URL}}) · v3: https://youtu.be/CKILQDM6Uw4 · v2: https://youtu.be/Dh6hsiTkPi4 · v1: https://youtu.be/bANLeVH0tBk (저장소에는 용량 때문에 영상 파일 미포함)
+> 🎬 **시연 영상 v4**: `demo_v4.mp4` (1920×1080, 60~70초 — 첫 화면 워크벤치 ① 선택 → ② 처방·FAQ 문구 → ③ 체크리스트·진행 바·마크다운 브리프 → 접이식 근거 데이터·API v2 대조 → 모바일 390×844 → 429/503 폴백·복구, YouTube 공개 업로드: https://youtu.be/_Da18K_tbL4) · v3: https://youtu.be/CKILQDM6Uw4 · v2: https://youtu.be/Dh6hsiTkPi4 · v1: https://youtu.be/bANLeVH0tBk (저장소에는 용량 때문에 영상 파일 미포함)
 
 ---
 

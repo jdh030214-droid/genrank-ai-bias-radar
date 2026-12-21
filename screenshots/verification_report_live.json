@@ -1,7 +1,7 @@
 {
-  "base": "http://127.0.0.1:8817",
+  "base": "https://genrank-ai-bias-radar.onrender.com",
   "label": "live",
-  "started": "2026-12-21 14:25:45",
+  "started": "2026-12-21 14:30:01",
   "checks": [
     {
       "check": "v4 정적 HTML: viewport width=device-width, initial-scale=1.0",
@@ -12,7 +12,7 @@
     {
       "check": "v4 정적 HTML: 인라인 <style> 안에 @media (max-width: 680px) 핵심 반응형 CSS",
       "expected": "@media (max-width: 680px) + 그리드/버튼 규칙",
-      "actual": "style 4084자, @media=True",
+      "actual": "style 4169자, @media=True",
       "ok": true
     },
     {
