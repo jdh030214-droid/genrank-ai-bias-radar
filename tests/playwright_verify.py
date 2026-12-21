@@ -20,6 +20,8 @@ import json
 import os
 import sys
 import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,6 +68,20 @@ OVERFLOW_JS = r"""
   return out;
 }
 """
+
+
+def resolve_brand_id(base: str) -> str:
+    """브랜드 딥링크는 실API에서 UUID id, 데모에서 slug(맘스터치)를 쓰므로 검색 API로 id를 먼저 얻는다."""
+    try:
+        url = base + "/api/entities/search?q=" + urllib.parse.quote("맘스터치")
+        with urllib.request.urlopen(url, timeout=60) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        ents = d.get("entities") or []
+        if ents and ents[0].get("id"):
+            return str(ents[0]["id"])
+    except Exception:  # noqa: BLE001
+        pass
+    return "moms-touch"
 
 
 def goto(page, url: str) -> None:
@@ -115,6 +131,9 @@ def main() -> int:
 
     checks: list[dict] = []
     results: dict = {"base": base, "label": args.label, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "checks": checks}
+    brand_id = resolve_brand_id(base)
+    brand_url = base + "/#/brand/" + urllib.parse.quote(brand_id)
+    results["brand_id"] = brand_id
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -195,7 +214,7 @@ def main() -> int:
                        "actual": f"{dl.suggested_filename} ({len(dl_text)}자, 동일={dl_text == clip})", "ok": ok_dl})
 
         errors.clear()
-        goto(page, base + "/#/brand/moms-touch")
+        goto(page, brand_url)
         wait_brand(page)
         check_view(page, "desktop 브랜드 진단", checks, errors)
         page.screenshot(path=str(out_dir / f"{args.label}_brand.png"))
@@ -243,7 +262,7 @@ def main() -> int:
         mp.locator("#section-playbook").screenshot(path=str(docs_dir / "mobile_category_playbook_full.png"))
 
         merrors.clear()
-        goto(mp, base + "/#/brand/moms-touch")
+        goto(mp, brand_url)
         wait_brand(mp)
         check_view(mp, "mobile(390×844) 브랜드 진단", checks, merrors)
         mp.screenshot(path=str(out_dir / "mobile_brand.png"))

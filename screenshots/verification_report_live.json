@@ -1,0 +1,161 @@
+{
+  "base": "https://genrank-ai-bias-radar.onrender.com",
+  "label": "live",
+  "started": "2026-12-21 12:48:23",
+  "checks": [
+    {
+      "check": "desktop 홈: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
+      "actual": "scrollWidth=1440/vw=1440, offenders=0, clipped=0",
+      "ok": true,
+      "detail": {
+        "offenders": [],
+        "clipped": []
+      }
+    },
+    {
+      "check": "desktop 홈: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "0",
+      "ok": true
+    },
+    {
+      "check": "홈: 주간 변화 하이라이트 카드 3개",
+      "expected": "3",
+      "actual": "3",
+      "ok": true
+    },
+    {
+      "check": "desktop 카테고리 레이더: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
+      "actual": "scrollWidth=1440/vw=1440, offenders=0, clipped=0",
+      "ok": true,
+      "detail": {
+        "offenders": [],
+        "clipped": []
+      }
+    },
+    {
+      "check": "desktop 카테고리 레이더: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "0",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 실행 플레이북 처방 카드 3개",
+      "expected": "3",
+      "actual": "3",
+      "ok": true
+    },
+    {
+      "check": "카테고리: FAQ·비교 문구 스니펫 ≥4",
+      "expected": ">=4",
+      "actual": "4",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 브랜드 선택 변경(컴포즈커피→이디야)",
+      "expected": "이디야",
+      "actual": "컴포즈커피 (1위) → 이디야",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 마크다운 리포트 클립보드 복사",
+      "expected": "마크다운 전문(제목·처방·출처 포함)",
+      "actual": "3599자, '# GenRank 실행 플레이북 — 이디야 (카페 및 베이커리)  - 측정 주차: …'",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 복사 후 토스트 안내",
+      "expected": "복사했습니다 포함",
+      "actual": "마크다운 실행 리포트를 복사했습니다",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 텍스트 요약 복사",
+      "expected": "[GenRank 실행 플레이북] 시작",
+      "actual": "[GenRank 실행 플레이북] 이디야 · 카페 및 베이커리 · 측정 주차 2026-52 (2026-12-20 에디션) · 출",
+      "ok": true
+    },
+    {
+      "check": "플레이북: .md 파일 다운로드(내용=복사본)",
+      "expected": "*.md, 내용 동일",
+      "actual": "genrank-playbook-places-cafes-이디야-2026-52.md (3599자, 동일=True)",
+      "ok": true
+    },
+    {
+      "check": "desktop 브랜드 진단: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
+      "actual": "scrollWidth=1440/vw=1440, offenders=0, clipped=0",
+      "ok": true,
+      "detail": {
+        "offenders": [],
+        "clipped": []
+      }
+    },
+    {
+      "check": "desktop 브랜드 진단: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "0",
+      "ok": true
+    },
+    {
+      "check": "mobile(390×844) 홈: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
+      "actual": "scrollWidth=390/vw=390, offenders=0, clipped=0",
+      "ok": true,
+      "detail": {
+        "offenders": [],
+        "clipped": []
+      }
+    },
+    {
+      "check": "mobile(390×844) 홈: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "0",
+      "ok": true
+    },
+    {
+      "check": "mobile(390×844) 카테고리 레이더: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
+      "actual": "scrollWidth=390/vw=390, offenders=0, clipped=0",
+      "ok": true,
+      "detail": {
+        "offenders": [],
+        "clipped": []
+      }
+    },
+    {
+      "check": "mobile(390×844) 카테고리 레이더: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "0",
+      "ok": true
+    },
+    {
+      "check": "mobile: 표 좌우 스크롤 안내 표시",
+      "expected": "True",
+      "actual": "table=True, hint=True",
+      "ok": true
+    },
+    {
+      "check": "mobile(390×844) 브랜드 진단: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
+      "actual": "scrollWidth=390/vw=390, offenders=0, clipped=0",
+      "ok": true,
+      "detail": {
+        "offenders": [],
+        "clipped": []
+      }
+    },
+    {
+      "check": "mobile(390×844) 브랜드 진단: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "0",
+      "ok": true
+    }
+  ],
+  "brand_id": "246b178b-9833-47b1-96ca-60ce0df8aa0e",
+  "passed": 21,
+  "total": 21,
+  "ok": true
+}

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -44,6 +45,11 @@ def api_get(base: str, path: str):
             return exc.code, {"raw": body}
 
 
+def norm(s: str) -> str:
+    """inner_text 의 줄바꿈·탭·중복 공백을 한 칸으로 맞춰 비교한다."""
+    return re.sub(r"\s+", " ", s or "").strip()
+
+
 def fmt_num(v) -> str:
     """JS num(v, 1) 과 같은 표기: 최대 소수 1자리, 천 단위 쉼표, 정수면 소수 없음."""
     if v is None:
@@ -71,7 +77,8 @@ class Checker:
         return ok
 
     def text_has(self, name: str, haystack: str, needle: str):
-        return self.expect(name, f"화면에 '{needle}' 표시", needle in haystack, f"'{needle}' " + ("표시됨" if needle in haystack else "없음"))
+        ok = norm(needle) in norm(haystack)
+        return self.expect(name, f"화면에 '{needle[:60]}' 표시", ok, f"'{needle[:60]}' " + ("표시됨" if ok else "없음"))
 
 
 def main() -> int:
@@ -188,7 +195,9 @@ def main() -> int:
         qs_dom = page.locator("#section-playbook .snippet-q").all_inner_texts()
         ck.expect("플레이북: FAQ 문구 수 = API snippets 수", len(pb["snippets"]), len(qs_dom) == len(pb["snippets"]), f"{len(qs_dom)}개")
         ck.text_has("플레이북: FAQ 1 답변", dom, pb["snippets"][0]["answer"])
-        ck.text_has("플레이북: 마크다운 미리보기", dom, pb["markdown"][:120])
+        md_preview = page.locator("#pb-md-preview").text_content() or ""
+        ck.expect("플레이북: 마크다운 미리보기 = API markdown", f"{len(pb['markdown'])}자",
+                  md_preview.strip() == pb["markdown"].strip(), f"미리보기 {len(md_preview.strip())}자")
         ck.text_has("플레이북: 결과 문장에 측정 주차", dom, f"GenRank.com {ed['week_label']} 측정 기준")
 
         # 복사·다운로드 = API markdown 과 정확히 일치

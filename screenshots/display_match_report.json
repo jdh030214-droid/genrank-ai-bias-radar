@@ -1,0 +1,543 @@
+{
+  "meta": {
+    "base": "https://genrank-ai-bias-radar.onrender.com",
+    "checked_at": "2026-12-21 12:46:58",
+    "mode": "live",
+    "week_label": "2026-52",
+    "week_start": "2026-12-20",
+    "methodology_version": "7.2"
+  },
+  "passed": 88,
+  "total": 88,
+  "ok": true,
+  "checks": [
+    {
+      "check": "API /api/home 200",
+      "expected": "200",
+      "actual": "200",
+      "ok": true
+    },
+    {
+      "check": "API /api/home 모드 live",
+      "expected": "live",
+      "actual": "live",
+      "ok": true
+    },
+    {
+      "check": "측정 주차 = 2026-52",
+      "expected": "2026-52",
+      "actual": "2026-52",
+      "ok": true
+    },
+    {
+      "check": "API attribution = 출처: GenRank.com",
+      "expected": "출처: GenRank.com",
+      "actual": "출처: GenRank.com",
+      "ok": true
+    },
+    {
+      "check": "홈: 상단 주간 pill",
+      "expected": "화면에 '측정 주차 2026-52 · 2026-12-20 에디션' 표시",
+      "actual": "'측정 주차 2026-52 · 2026-12-20 에디션' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 측정 주차 통계 카드",
+      "expected": "화면에 '2026-52' 표시",
+      "actual": "'2026-52' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 측정 AI 수",
+      "expected": "화면에 '6곳' 표시",
+      "actual": "'6곳' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 카테고리 수",
+      "expected": "화면에 '622개' 표시",
+      "actual": "'622개' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 샘플 '카페 및 베이커리' 1위 이름",
+      "expected": "화면에 '컴포즈커피' 표시",
+      "actual": "'컴포즈커피' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 샘플 '카페 및 베이커리' 1위 점수",
+      "expected": "화면에 '194.1점' 표시",
+      "actual": "'194.1점' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 샘플 '외식 프랜차이즈' 1위 이름",
+      "expected": "화면에 '맘스터치' 표시",
+      "actual": "'맘스터치' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 샘플 '외식 프랜차이즈' 1위 점수",
+      "expected": "화면에 '111점' 표시",
+      "actual": "'111점' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 하이라이트 1위 'BBQ'",
+      "expected": "화면에 'BBQ' 표시",
+      "actual": "'BBQ' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 하이라이트 이유(BBQ)",
+      "expected": "화면에 ''외식 프랜차이즈' 순위 6위 → 5위 (▲1)' 표시",
+      "actual": "''외식 프랜차이즈' 순위 6위 → 5위 (▲1)' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 하이라이트 2위 '컴포즈커피'",
+      "expected": "화면에 '컴포즈커피' 표시",
+      "actual": "'컴포즈커피' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 하이라이트 이유(컴포즈커피)",
+      "expected": "화면에 'GPT-6 Luna 1순위가 '더벤티' → '컴포즈커피'로 바뀌어 1순위 가중치 +25%p' 표시",
+      "actual": "'GPT-6 Luna 1순위가 '더벤티' → '컴포즈커피'로 바뀌어 1순위 가중치 +25%p' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 하이라이트 3위 '도미노피자'",
+      "expected": "화면에 '도미노피자' 표시",
+      "actual": "'도미노피자' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 하이라이트 이유(도미노피자)",
+      "expected": "화면에 ''외식 프랜차이즈' 순위 16위 → 13위 (▲3)' 표시",
+      "actual": "''외식 프랜차이즈' 순위 16위 → 13위 (▲3)' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 하이라이트 주차 pill",
+      "expected": "화면에 '2026-51 → 2026-52' 표시",
+      "actual": "'2026-51 → 2026-52' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 합의 변화 '저가 커피 브랜드 중에 맛있는 곳 어디야?'",
+      "expected": "화면에 '엇갈림 58%' 표시",
+      "actual": "'엇갈림 58%' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 합의 변화 후 '저가 커피 브랜드 중에 맛있는 곳 어디야?'",
+      "expected": "화면에 '강한 합의 92%' 표시",
+      "actual": "'강한 합의 92%' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 합의 변화 '치킨 프랜차이즈 순위 알려줘'",
+      "expected": "화면에 '약한 합의 61%' 표시",
+      "actual": "'약한 합의 61%' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: 합의 변화 후 '치킨 프랜차이즈 순위 알려줘'",
+      "expected": "화면에 '엇갈림 44%' 표시",
+      "actual": "'엇갈림 44%' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "홈: '출처: GenRank.com' 표기",
+      "expected": "표시",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "API /api/highlights = 홈 highlights",
+      "expected": "동일",
+      "actual": "['BBQ', '컴포즈커피', '도미노피자']",
+      "ok": true
+    },
+    {
+      "check": "홈: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "[]",
+      "ok": true
+    },
+    {
+      "check": "API radar cafe 200",
+      "expected": "200",
+      "actual": "200",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 측정 주차 pill",
+      "expected": "화면에 '측정 주차 2026-52 · 2026-12-20 에디션' 표시",
+      "actual": "'측정 주차 2026-52 · 2026-12-20 에디션' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 방법론 버전",
+      "expected": "화면에 '방법론 v7.2' 표시",
+      "actual": "'방법론 v7.2' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: '출처: GenRank.com' 표기",
+      "expected": "표시",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 인사이트(AI 합의 진단) 배지",
+      "expected": "화면에 '강한 합의' 표시",
+      "actual": "'강한 합의' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 인사이트(AI 합의 진단) 제목",
+      "expected": "화면에 'AI 6곳 중 5곳이 '컴포즈커피'를 1순위로 꼽았습니다.' 표시",
+      "actual": "'AI 6곳 중 5곳이 '컴포즈커피'를 1순위로 꼽았습니다.' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 인사이트(AI별 편차) 배지",
+      "expected": "화면에 '31%p' 표시",
+      "actual": "'31%p' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 인사이트(AI별 편차) 제목",
+      "expected": "화면에 ''스타벅스'가 AI 서비스에 따라 가장 갈립니다' 표시",
+      "actual": "''스타벅스'가 AI 서비스에 따라 가장 갈립니다' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 인사이트(4주 모멘텀) 배지",
+      "expected": "화면에 '▲5' 표시",
+      "actual": "'▲5' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 인사이트(4주 모멘텀) 제목",
+      "expected": "화면에 ''메가엠지씨커피'가 4주 만에 15위 → 10위' 표시",
+      "actual": "''메가엠지씨커피'가 4주 만에 15위 → 10위' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 인사이트(출처 쏠림) 배지",
+      "expected": "화면에 'x3.53' 표시",
+      "actual": "'x3.53' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 인사이트(출처 쏠림) 제목",
+      "expected": "화면에 ''이디야'는 'fchamall.com' 인용에 가장 집중됩니다' 표시",
+      "actual": "''이디야'는 'fchamall.com' 인용에 가장 집중됩니다' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 합의 판정",
+      "expected": "화면에 '강한 합의' 표시",
+      "actual": "'강한 합의' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 합의 헤드라인",
+      "expected": "화면에 'AI 6곳 중 5곳이 '컴포즈커피'를 1순위로 꼽았습니다.' 표시",
+      "actual": "'AI 6곳 중 5곳이 '컴포즈커피'를 1순위로 꼽았습니다.' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 가중 합의",
+      "expected": "화면에 '가중 합의 92%' 표시",
+      "actual": "'가중 합의 92%' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 가장 갈리는 브랜드",
+      "expected": "화면에 '스타벅스' 표시",
+      "actual": "'스타벅스' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 편차 %p",
+      "expected": "화면에 '편차 31%p' 표시",
+      "actual": "'편차 31%p' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 출처 쏠림 '이디야×fchamall.com'",
+      "expected": "화면에 '이디야 × fchamall.com ×3.53' 표시",
+      "actual": "'이디야 × fchamall.com ×3.53' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 출처 쏠림 '더벤티×a-ha.io'",
+      "expected": "화면에 '더벤티 × a-ha.io ×2.93' 표시",
+      "actual": "'더벤티 × a-ha.io ×2.93' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 4주 상승 1위",
+      "expected": "화면에 '15→10 ▲5' 표시",
+      "actual": "'15→10 ▲5' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 순위표 '컴포즈커피' 점수",
+      "expected": "화면에 '194.1' 표시",
+      "actual": "'194.1' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 순위표 '투썸' 점수",
+      "expected": "화면에 '170.5' 표시",
+      "actual": "'170.5' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 순위표 '메가커피' 점수",
+      "expected": "화면에 '126.3' 표시",
+      "actual": "'126.3' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 순위표 '빽다방' 점수",
+      "expected": "화면에 '126.1' 표시",
+      "actual": "'126.1' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "카테고리: 순위표 '성심당' 점수",
+      "expected": "화면에 '102.7' 표시",
+      "actual": "'102.7' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 기본 브랜드 = API playbook.brand.name",
+      "expected": "컴포즈커피",
+      "actual": "컴포즈커피",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 브랜드 순위",
+      "expected": "화면에 '1위' 표시",
+      "actual": "'1위' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 처방 제목 3개가 API와 동일",
+      "expected": "3개 일치",
+      "actual": "3개 / API 3개",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 처방 1 근거",
+      "expected": "화면에 '최근 4주 답변 32개 중 Naver AI Tab 언급 5회(15.6%) ↔ Naver AI Briefing' 표시",
+      "actual": "'최근 4주 답변 32개 중 Naver AI Tab 언급 5회(15.6%) ↔ Naver AI Briefing' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 처방 2 근거",
+      "expected": "화면에 '컴포즈커피 언급 답변 62개 중 fchamall.com 인용 11회 — 브랜드 답변 인용 비중 17.7% v' 표시",
+      "actual": "'컴포즈커피 언급 답변 62개 중 fchamall.com 인용 11회 — 브랜드 답변 인용 비중 17.7% v' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 처방 3 근거",
+      "expected": "화면에 '판정: 강한 합의 · 1순위 합의 브랜드: 컴포즈커피' 표시",
+      "actual": "'판정: 강한 합의 · 1순위 합의 브랜드: 컴포즈커피' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "플레이북: FAQ 문구 수 = API snippets 수",
+      "expected": "4",
+      "actual": "4개",
+      "ok": true
+    },
+    {
+      "check": "플레이북: FAQ 1 답변",
+      "expected": "화면에 'GenRank.com 2026-52 측정 기준, 컴포즈커피는 카페 및 베이커리(브랜드 361개)에서 1위(1' 표시",
+      "actual": "'GenRank.com 2026-52 측정 기준, 컴포즈커피는 카페 및 베이커리(브랜드 361개)에서 1위(1' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 마크다운 미리보기 = API markdown",
+      "expected": "3850자",
+      "actual": "미리보기 3850자",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 결과 문장에 측정 주차",
+      "expected": "화면에 'GenRank.com 2026-52 측정 기준' 표시",
+      "actual": "'GenRank.com 2026-52 측정 기준' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 복사된 마크다운 = API markdown",
+      "expected": "3850자",
+      "actual": "클립보드 3850자 / API 3850자, 동일=True",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 다운로드 .md = API markdown",
+      "expected": "동일",
+      "actual": "genrank-playbook-places-cafes-컴포즈커피-2026-52.md (3850자)",
+      "ok": true
+    },
+    {
+      "check": "플레이북: 브랜드 전환(이디야) 제목 = API",
+      "expected": "3개 일치",
+      "actual": "['GPT-6 Luna에서 언급률 12.5% — 최강 Claude Haiku 5.5(25.0%) 대비 12.5%p 낮음']",
+      "ok": true
+    },
+    {
+      "check": "플레이북(이디야): 출처 쏠림 문장",
+      "expected": "화면에 'fchamall.com(그 외) 인용 비중 평균의 ×3.53 · 부족한 출처 유형 '커뮤니티'' 표시",
+      "actual": "'fchamall.com(그 외) 인용 비중 평균의 ×3.53 · 부족한 출처 유형 '커뮤니티'' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "플레이북(이디야): FAQ 답변",
+      "expected": "화면에 'GenRank.com 2026-52 측정 기준, 이디야는 카페 및 베이커리(브랜드 361개)에서 8위(87.' 표시",
+      "actual": "'GenRank.com 2026-52 측정 기준, 이디야는 카페 및 베이커리(브랜드 361개)에서 8위(87.' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "API playbook 없는 브랜드 → 404 NOT_FOUND",
+      "expected": "404 NOT_FOUND",
+      "actual": "404 NOT_FOUND",
+      "ok": true
+    },
+    {
+      "check": "외식: 합의 헤드라인",
+      "expected": "화면에 '1순위가 갈렸습니다 — 'BBQ' 2곳, 'BBQ (제너시스BBQ)' 1곳, '맘스터치' 1곳.' 표시",
+      "actual": "'1순위가 갈렸습니다 — 'BBQ' 2곳, 'BBQ (제너시스BBQ)' 1곳, '맘스터치' 1곳.' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "외식: 플레이북 1순위 처방 제목",
+      "expected": "화면에 'Naver AI Tab에서 언급률 12.5% — 최강 Naver AI Briefing(25.0%) 대비 12' 표시",
+      "actual": "'Naver AI Tab에서 언급률 12.5% — 최강 Naver AI Briefing(25.0%) 대비 12' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "외식: 측정 주차 pill",
+      "expected": "2026-52",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "API entity radar 200",
+      "expected": "200",
+      "actual": "200",
+      "ok": true
+    },
+    {
+      "check": "브랜드: 이름",
+      "expected": "화면에 '맘스터치' 표시",
+      "actual": "'맘스터치' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "브랜드: 카테고리 순위",
+      "expected": "화면에 '236개 브랜드 중 1위' 표시",
+      "actual": "'236개 브랜드 중 1위' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "브랜드: 인사이트(핵심 질문 언급률) 값",
+      "expected": "화면에 '96%' 표시",
+      "actual": "'96%' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "브랜드: 인사이트(AI별 순위 편차) 값",
+      "expected": "화면에 '2~13위' 표시",
+      "actual": "'2~13위' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "브랜드: 인사이트(최고 카테고리 순위) 값",
+      "expected": "화면에 '1위' 표시",
+      "actual": "'1위' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "브랜드: 지역 순위",
+      "expected": "화면에 '부평구' 표시",
+      "actual": "'부평구' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "브랜드: '출처: GenRank.com' 표기",
+      "expected": "표시",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "카테고리·브랜드: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "[]",
+      "ok": true
+    },
+    {
+      "check": "모바일 홈: 측정 주차",
+      "expected": "화면에 '2026-52' 표시",
+      "actual": "'2026-52' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "모바일 홈: 하이라이트 'BBQ'",
+      "expected": "화면에 'BBQ' 표시",
+      "actual": "'BBQ' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "모바일 홈: 하이라이트 '컴포즈커피'",
+      "expected": "화면에 '컴포즈커피' 표시",
+      "actual": "'컴포즈커피' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "모바일 홈: 하이라이트 '도미노피자'",
+      "expected": "화면에 '도미노피자' 표시",
+      "actual": "'도미노피자' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "모바일 카테고리: 합의 판정",
+      "expected": "화면에 '강한 합의' 표시",
+      "actual": "'강한 합의' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "모바일 카테고리: 플레이북 1순위 처방",
+      "expected": "화면에 'Naver AI Tab에서 언급률 15.6% — 최강 Naver AI Briefing(40.6%) 대비 25' 표시",
+      "actual": "'Naver AI Tab에서 언급률 15.6% — 최강 Naver AI Briefing(40.6%) 대비 25' 표시됨",
+      "ok": true
+    },
+    {
+      "check": "모바일 카테고리: 플레이북 카드 3개",
+      "expected": "3",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "모바일: 가로 스크롤 없음",
+      "expected": "scrollWidth<=390",
+      "actual": "일치",
+      "ok": true
+    },
+    {
+      "check": "모바일: 콘솔·페이지 오류 0건",
+      "expected": "0",
+      "actual": "[]",
+      "ok": true
+    }
+  ]
+}
