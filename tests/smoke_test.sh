@@ -51,6 +51,11 @@ assert_json "status: 키 값 노출 없음 + 출처 표기" "'grk_' not in json.
 
 check "GET /api/home" 200 "$BASE/api/home"
 assert_json "home: 샘플 카테고리 2개 + 측정 주차 2026-51" "len(d['samples']['categories'])==2 and d['week']['week_label']=='2026-51' and d['attribution']=='출처: GenRank.com'"
+assert_json "home: 주간 변화 하이라이트 TOP 3 포함" "len(d['highlights']['items'])==3 and d['highlights']['week']['week_label']=='2026-51' and all(i['reasons'] for i in d['highlights']['items'])"
+
+check "GET /api/highlights" 200 "$BASE/api/highlights"
+assert_json "highlights: TOP 3 + 직전 주차 + 출처" "len(d['items'])==3 and d['week']['previous_week_label']=='2026-50' and len(d['consensus_shifts'])==2 and d['attribution']=='출처: GenRank.com'"
+assert_json "highlights: 변화 점수 내림차순" "d['items'][0]['change_score'] >= d['items'][1]['change_score'] >= d['items'][2]['change_score']"
 
 check "GET /api/categories?q=카페" 200 --get --data-urlencode "q=카페" "$BASE/api/categories"
 assert_json "카테고리 검색 결과에 places-cafes" "d['total']>=1 and any(c['key']=='places-cafes' for c in d['categories'])"
@@ -61,6 +66,16 @@ assert_json "radar: 합의 엇갈림(컴포즈커피 3곳)" "d['focus_question']
 assert_json "radar: 4주 모멘텀 상승(메가엠지씨커피 +17)" "any(r['name']=='메가엠지씨커피' and r['delta']==17 for r in d['momentum']['risers'])"
 assert_json "radar: 출처 역추적 lift·동시 언급 노드 존재" "len(d['source_trace']['domains'])>0 and len(d['source_trace']['brands'])>0 and len(d['comentions']['nodes'])>0 and len(d['comentions']['edges'])>0"
 assert_json "radar: 측정 주차 + 출처 표기" "d['edition']['week_label']=='2026-51' and d['attribution']=='출처: GenRank.com'"
+assert_json "radar: 실행 플레이북 3처방·FAQ·마크다운" "d['playbook']['available'] and len(d['playbook']['prescriptions'])==3 and len(d['playbook']['snippets'])>=4 and '# GenRank 실행 플레이북' in d['playbook']['markdown'] and '출처: GenRank.com' in d['playbook']['markdown']"
+
+check "GET /api/categories/places-cafes/playbook" 200 "$BASE/api/categories/places-cafes/playbook"
+assert_json "playbook: 기본 브랜드 컴포즈커피 + 처방 3종" "d['brand']['name']=='컴포즈커피' and [p['kind'] for p in d['prescriptions']]==['weak_ai','source_gap','consensus'] and d['attribution']=='출처: GenRank.com'"
+
+check "GET playbook?brand=이디야" 200 --get --data-urlencode "brand=이디야" "$BASE/api/categories/places-cafes/playbook"
+assert_json "playbook: 브랜드 전환(이디야) + 마크다운" "d['brand']['name']=='이디야' and '이디야' in d['markdown'] and len(d['prescriptions'])==3"
+
+check "GET playbook 없는 브랜드 → 404" 404 --get --data-urlencode "brand=no-such-brand" "$BASE/api/categories/places-cafes/playbook"
+assert_json "playbook 404 형식" "d['ok'] is False and d['error']['code']=='NOT_FOUND'"
 
 check "GET /api/categories/services-restaurant-brands/radar" 200 "$BASE/api/categories/services-restaurant-brands/radar"
 assert_json "외식: 만장일치 버거킹 + fchamall 출처 쏠림" "d['focus_question']['consensus']['consensus_pick']['name']=='버거킹' and any(l['domain']=='fchamall.com' for l in d['source_trace']['top_lifts'])"

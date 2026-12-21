@@ -113,11 +113,17 @@ class RadarHandler(BaseHTTPRequestHandler):
                 return self._send_json(200, service.status())
             if path == "/api/home":
                 return self._send_json(200, service.home())
+            if path == "/api/highlights":
+                return self._send_json(200, service.highlights())
             if path == "/api/categories":
                 return self._send_json(200, service.category_search(str(query.get("q") or "")))
             m = re.fullmatch(r"/api/categories/([^/]+)/radar", path)
             if m:
                 return self._send_json(200, service.category_radar(m.group(1)))
+            m = re.fullmatch(r"/api/categories/([^/]+)/playbook", path)
+            if m:
+                brand = str(query.get("brand") or "").strip() or None
+                return self._send_json(200, service.category_playbook(m.group(1), brand))
             m = re.fullmatch(r"/api/categories/([^/]+)/question/([^/]+)", path)
             if m:
                 return self._send_json(200, service.question_detail(m.group(1), m.group(2)))

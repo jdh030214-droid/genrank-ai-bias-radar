@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 import sys
 import tempfile
 import time
@@ -18,7 +20,7 @@ from app.client import GenRankClient  # noqa: E402
 from app.config import Config  # noqa: E402
 from app.demo_backend import DemoBackend  # noqa: E402
 from app.genrank_api import ApiError  # noqa: E402
-from app.service import RadarService  # noqa: E402
+from app.service import RadarService, ServiceError  # noqa: E402
 
 
 class FakeClock:
@@ -380,6 +382,159 @@ class CacheAndClientTests(unittest.TestCase):
         limiter.acquire()  # 11번째는 약 6초 뒤에 보충
         self.assertEqual(len(slept), 1)
         self.assertAlmostEqual(slept[0], 6.0, places=2)
+
+
+class PlaybookAndHighlightsTests(unittest.TestCase):
+    """2차 개선(v2.0): 실행 플레이북·주간 변화 하이라이트 + 2026-52 실API 스냅샷 회귀."""
+
+    @classmethod
+    def setUpClass(cls):
+        from app.config import load_config
+        os.environ["GENRANK_API_KEY"] = ""
+        cfg = load_config()
+        cls.service = RadarService(GenRankClient(cfg, backend=DemoBackend("ko")), cfg)
+        cls.fixtures = ROOT / "tests" / "fixtures"
+
+    def _live(self, name):
+        return json.loads((self.fixtures / name).read_text(encoding="utf-8"))
+
+    # ------------------------------------------------------------ playbook (demo)
+    def test_action_playbook_demo_default_brand(self):
+        radar = self.service.category_radar("places-cafes")
+        pb = radar["playbook"]
+        self.assertTrue(pb["available"])
+        self.assertEqual(pb["brand"]["name"], "컴포즈커피")
+        self.assertEqual([p["kind"] for p in pb["prescriptions"]], ["weak_ai", "source_gap", "consensus"])
+        self.assertTrue(all(p["action"] and p["evidence"] for p in pb["prescriptions"]))
+        self.assertGreaterEqual(len(pb["snippets"]), 4)
+        self.assertTrue(all(s["question"].startswith(("", "'", "AI", "컴포즈")) and s["answer"] for s in pb["snippets"]))
+        self.assertIn("# GenRank 실행 플레이북 — 컴포즈커피", pb["markdown"])
+        self.assertIn("출처: GenRank.com", pb["markdown"])
+        self.assertIn("2026-51", pb["markdown"])
+        self.assertIn("## 2. 이번 주 실행 처방 3가지", pb["markdown"])
+        self.assertIn("## 3. AI 추천 보강용 FAQ·비교 문구", pb["markdown"])
+
+    def test_action_playbook_brand_switch_and_unknown(self):
+        pb = self.service.category_playbook("places-cafes", "이디야")
+        self.assertEqual(pb["brand"]["name"], "이디야")
+        self.assertNotEqual(pb["brand"]["rank"], 1)
+        self.assertIn("이디야", pb["markdown"])
+        self.assertTrue(pb["ok"])
+        with self.assertRaises(ServiceError) as ctx:
+            self.service.category_playbook("places-cafes", "no-such-brand")
+        self.assertEqual(ctx.exception.status, 404)
+
+    # ------------------------------------------------------------ playbook (live 2026-52 snapshot)
+    def test_action_playbook_live_2026_52_snapshot(self):
+        """2026-52주 실제 GenRank.com API v2 응답 스냅샷으로 플레이북 문장이 응답 수치와 일치하는지 검증."""
+        radar = self._live("live_2026_52_places_cafes_radar.json")
+        # 응답 자체의 핵심 수치 (2026-52 · 2026-12-20 에디션 · 방법론 v7.2)
+        self.assertEqual(radar["edition"]["week_label"], "2026-52")
+        self.assertEqual(radar["edition"]["week_start"], "2026-12-20")
+        self.assertEqual(radar["edition"]["methodology_version"], "7.2")
+        self.assertEqual(radar["rankings"][0]["name"], "컴포즈커피")
+        self.assertAlmostEqual(radar["rankings"][0]["score"], 194.1346, places=4)
+        self.assertEqual(radar["focus_question"]["consensus"]["verdict"], "강한 합의")
+        self.assertAlmostEqual(radar["focus_question"]["consensus"]["agree_weight_share"], 0.92, places=2)
+        pb = radar["playbook"]
+        self.assertEqual(pb["brand"]["name"], "컴포즈커피")
+        p1, p2, p3 = pb["prescriptions"]
+        self.assertIn("Naver AI Tab", p1["title"])
+        self.assertIn("15.6%", p1["title"])
+        self.assertIn("40.6%", p1["title"])
+        self.assertIn("fchamall.com", p2["title"])
+        self.assertIn("2.13", p2["title"])
+        self.assertIn("5곳", p3["title"])
+        self.assertIn("92%", p3["title"])
+        self.assertIn("194.1", pb["snippets"][0]["answer"])
+        self.assertIn("2026-52", pb["markdown"])
+        self.assertIn("v7.2", pb["markdown"])
+        self.assertIn("출처: GenRank.com", pb["markdown"])
+        # 다른 브랜드로 바꿔도 실값이 만들어지는지 (이디야: fchamall.com ×3.53)
+        ediya = A.build_action_playbook(radar, "이디야")
+        self.assertEqual(ediya["brand"]["name"], "이디야")
+        self.assertIn("fchamall.com", ediya["prescriptions"][1]["title"])
+        self.assertIn("3.53", ediya["prescriptions"][1]["title"])
+
+    def test_restaurant_live_2026_52_playbook_not_consensus_pick(self):
+        radar = self._live("live_2026_52_restaurant_radar.json")
+        pb = radar["playbook"]
+        self.assertEqual(pb["brand"]["name"], "맘스터치")
+        p3 = pb["prescriptions"][2]
+        self.assertIn("BBQ", p3["title"])
+        self.assertIn("엇갈림", p3["title"])
+        self.assertTrue(any("Google AI Overviews" in e for e in p3["evidence"]))
+        self.assertIn("111.0", pb["snippets"][0]["answer"])
+
+    # ------------------------------------------------------------ weekly highlights
+    def test_weekly_highlights_synthetic(self):
+        def consensus(models, share, verdict, pick):
+            return {"verdict": verdict, "agree_weight_share": share, "consensus_pick": {"name": pick},
+                    "models": [{"model_id": mid, "name": name, "weight": w, "status": "ok",
+                                "top_pick": {"name": top}, "agrees": top == pick}
+                               for mid, name, w, top in models]}
+        inputs = [{
+            "category": {"key": "cat-a", "name_ko": "카페"},
+            "rankings": [
+                {"id": "e1", "name": "알파", "rank": 1, "previous_rank": 1, "score": 100},
+                {"id": "e2", "name": "베타", "rank": 2, "previous_rank": 4, "score": 90},
+                {"id": "e3", "name": "감마", "rank": 5, "previous_rank": 3, "score": 70},
+                {"id": "e4", "name": "델타", "rank": 45, "previous_rank": 60, "score": 10},
+            ],
+            "focus_question": {"slug": "q1", "question": "어디가 맛있어?", "consensus": consensus(
+                [("m1", "AI1", 0.3, "알파"), ("m2", "AI2", 0.2, "알파"), ("m3", "AI3", 0.1, "베타")], 0.83, "강한 합의", "알파")},
+            "previous_focus_question": {"slug": "q1", "question": "어디가 맛있어?", "consensus": consensus(
+                [("m1", "AI1", 0.3, "베타"), ("m2", "AI2", 0.2, "알파"), ("m3", "AI3", 0.1, "베타")], 0.5, "약한 합의", "베타")},
+        }]
+        res = A.weekly_highlights(inputs, top_n=3, rank_limit=20)
+        names = [i["brand"]["name"] for i in res["items"]]
+        # 델타(45위)는 상위 20위 제한으로 제외, 베타(2위·1순위 진입·합의 판정 변화 보정)가 1위
+        self.assertNotIn("델타", names)
+        self.assertEqual(names[0], "베타")
+        self.assertEqual(len(names), 3)
+        beta = res["items"][0]
+        self.assertEqual(beta["rank_delta"], 2)
+        self.assertTrue(any("AI1" in r and "베타" in r for r in beta["reasons"]))
+        self.assertTrue(any("약한 합의" in r and "강한 합의" in r for r in beta["reasons"]))
+        self.assertIn("▲2", beta["headline"])
+        alpha = next(i for i in res["items"] if i["brand"]["name"] == "알파")
+        self.assertEqual(alpha["verdict_changed"], True)
+        self.assertTrue(alpha["gained"])
+        self.assertTrue(res["consensus_shifts"][0]["verdict_changed"])
+        self.assertEqual(res["consensus_shifts"][0]["prev_verdict"], "약한 합의")
+        self.assertEqual(res["consensus_shifts"][0]["verdict"], "강한 합의")
+
+    def test_weekly_highlights_live_2026_52_snapshot(self):
+        home = self._live("live_2026_52_home.json")
+        self.assertEqual(home["week"]["week_label"], "2026-52")
+        self.assertEqual(home["week"]["previous_week_label"], "2026-51")
+        hl = home["highlights"]
+        self.assertEqual(hl["week"]["week_label"], "2026-52")
+        names = [i["brand"]["name"] for i in hl["items"]]
+        self.assertEqual(names, ["BBQ", "컴포즈커피", "도미노피자"])
+        comp = next(i for i in hl["items"] if i["brand"]["name"] == "컴포즈커피")
+        self.assertTrue(any("엇갈림 58%" in r and "강한 합의 92%" in r for r in comp["reasons"]))
+        bbq = hl["items"][0]
+        self.assertTrue(any("약한 합의 61%" in r and "엇갈림 44%" in r for r in bbq["reasons"]))
+        shifts = {s["category_key"]: s for s in hl["consensus_shifts"]}
+        self.assertEqual(shifts["places-cafes"]["prev_verdict"], "엇갈림")
+        self.assertEqual(shifts["places-cafes"]["verdict"], "강한 합의")
+        self.assertEqual(len(shifts["places-cafes"]["switched"]), 2)
+        self.assertEqual(shifts["services-restaurant-brands"]["verdict"], "엇갈림")
+        # 상위 20위 제한: 100위 밖 원격 순위 브랜드는 없어야 한다
+        for item in hl["items"]:
+            if item["rank"] is not None:
+                self.assertLessEqual(item["rank"], 20)
+
+    def test_highlights_service_demo(self):
+        hl = self.service.highlights()
+        self.assertTrue(hl["ok"])
+        self.assertEqual(len(hl["items"]), 3)
+        self.assertEqual(hl["week"]["week_label"], "2026-51")
+        self.assertTrue(all(i["reasons"] and i["brand"]["name"] for i in hl["items"]))
+        home = self.service.home()
+        self.assertIn("highlights", home)
+        self.assertEqual(len(home["highlights"]["items"]), 3)
 
 
 if __name__ == "__main__":

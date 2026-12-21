@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""화면 표시 수치가 API 응답 수치와 일치하는지 자동 검증한다 (Playwright + urllib).
+
+- /api/home · /api/highlights · /api/categories/{key}/radar · /api/categories/{key}/playbook
+  · /api/entities/{id}/radar 응답의 숫자를 실제 렌더링된 DOM 텍스트와 대조한다.
+- 실행 플레이북의 마크다운 복사·다운로드 내용이 API의 markdown 과 글자 하나까지 같은지 확인한다.
+- 데스크톱(1440×900)과 모바일(390×844) 화면에서 핵심 수치를 확인한다.
+
+실행:
+    python3 tests/verify_display_matches_api.py --base https://genrank-ai-bias-radar.onrender.com --expect-week 2026-52
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEPS = "/workspace/tmp/chromedeps/usr/lib/x86_64-linux-gnu"
+if os.path.isdir(DEPS) and DEPS not in os.environ.get("LD_LIBRARY_PATH", ""):
+    os.environ["LD_LIBRARY_PATH"] = DEPS + (":" + os.environ["LD_LIBRARY_PATH"] if os.environ.get("LD_LIBRARY_PATH") else "")
+if os.path.isdir("/workspace/tmp"):
+    os.environ.setdefault("TMPDIR", "/workspace/tmp")
+
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+
+def api_get(base: str, path: str):
+    url = base.rstrip("/") + path
+    try:
+        with urllib.request.urlopen(url, timeout=120) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", "replace")
+        try:
+            return exc.code, json.loads(body)
+        except ValueError:
+            return exc.code, {"raw": body}
+
+
+def fmt_num(v) -> str:
+    """JS num(v, 1) 과 같은 표기: 최대 소수 1자리, 천 단위 쉼표, 정수면 소수 없음."""
+    if v is None:
+        return "—"
+    n = round(float(v), 1)
+    if n == int(n):
+        return f"{int(n):,}"
+    return f"{n:,.1f}"
+
+
+def pct(v, digits: int = 0) -> str:
+    if v is None:
+        return "—"
+    return f"{float(v) * 100:.{digits}f}%"
+
+
+class Checker:
+    def __init__(self):
+        self.items: list[dict] = []
+
+    def expect(self, name: str, expected, actual_ok: bool, actual: str = ""):
+        ok = bool(actual_ok)
+        self.items.append({"check": name, "expected": str(expected), "actual": actual or ("일치" if ok else "불일치"), "ok": ok})
+        print(("  ✓ " if ok else "  ✗ ") + name + " — " + (actual or ("일치" if ok else "불일치")))
+        return ok
+
+    def text_has(self, name: str, haystack: str, needle: str):
+        return self.expect(name, f"화면에 '{needle}' 표시", needle in haystack, f"'{needle}' " + ("표시됨" if needle in haystack else "없음"))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://127.0.0.1:8814")
+    ap.add_argument("--expect-week", default="", help="예: 2026-52 — 실API 측정 주차 확인")
+    ap.add_argument("--report", default=str(ROOT / "screenshots" / "display_match_report.json"))
+    args = ap.parse_args()
+    base = args.base.rstrip("/")
+    ck = Checker()
+
+    # ------------------------------------------------------------ API 응답 (기준값)
+    st_home, home = api_get(base, "/api/home")
+    st_cafe, cafe = api_get(base, "/api/categories/places-cafes/radar")
+    st_rest, rest = api_get(base, "/api/categories/services-restaurant-brands/radar")
+    st_hl, highlights = api_get(base, "/api/highlights")
+    st_pb_ediya, pb_ediya = api_get(base, "/api/categories/places-cafes/playbook?brand=" + urllib.parse.quote("이디야"))
+    st_pb_404, pb_404 = api_get(base, "/api/categories/places-cafes/playbook?brand=no-such-brand")
+    st_es, es = api_get(base, "/api/entities/search?q=" + urllib.parse.quote("맘스터치"))
+    entity_id = es["entities"][0]["id"]
+    st_ent, ent = api_get(base, f"/api/entities/{urllib.parse.quote(entity_id)}/radar")
+
+    meta = {"base": base, "checked_at": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": home.get("mode"),
+            "week_label": home.get("week", {}).get("week_label"), "week_start": home.get("week", {}).get("week_start"),
+            "methodology_version": cafe.get("edition", {}).get("methodology_version")}
+    print(f"== 화면 수치 ↔ API 응답 일치 검증 ({meta['checked_at']}) ==")
+    print(f"base={base} mode={meta['mode']} week={meta['week_label']} ({meta['week_start']})")
+    ck.expect("API /api/home 200", 200, st_home == 200, str(st_home))
+    ck.expect("API /api/home 모드 live", "live", home.get("mode") == "live", str(home.get("mode")))
+    if args.expect_week:
+        ck.expect(f"측정 주차 = {args.expect_week}", args.expect_week, home.get("week", {}).get("week_label") == args.expect_week,
+                  str(home.get("week", {}).get("week_label")))
+    ck.expect("API attribution = 출처: GenRank.com", "출처: GenRank.com", home.get("attribution") == "출처: GenRank.com", str(home.get("attribution")))
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900},
+                                  permissions=["clipboard-read", "clipboard-write"])
+        page = ctx.new_page()
+        errors: list[str] = []
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+
+        # ------------------------------------------------------------ 홈
+        page.goto(base + "/", wait_until="networkidle", timeout=120000)
+        page.wait_for_selector("#home-highlights .hl-card", timeout=90000)
+        page.wait_for_timeout(400)
+        dom = page.locator("body").inner_text()
+        wk = home["week"]
+        ck.text_has("홈: 상단 주간 pill", dom, f"측정 주차 {wk['week_label']} · {wk['week_start']} 에디션")
+        ck.text_has("홈: 측정 주차 통계 카드", dom, wk["week_label"])
+        ck.text_has("홈: 측정 AI 수", dom, f"{home['size']['models']}곳")
+        if home["size"].get("categories_total"):
+            ck.text_has("홈: 카테고리 수", dom, f"{home['size']['categories_total']:,}개")
+        for s in home["samples"]["categories"]:
+            leader = s["leaders"][0]
+            ck.text_has(f"홈: 샘플 '{s['name_ko']}' 1위 이름", dom, leader["name"])
+            ck.text_has(f"홈: 샘플 '{s['name_ko']}' 1위 점수", dom, fmt_num(leader["score"]) + "점")
+        hl = home["highlights"]
+        for item in hl["items"]:
+            ck.text_has(f"홈: 하이라이트 {item['place']}위 '{item['brand']['name']}'", dom, item["brand"]["name"])
+            ck.text_has(f"홈: 하이라이트 이유({item['brand']['name']})", dom, item["reasons"][0])
+        ck.text_has("홈: 하이라이트 주차 pill", dom, f"{hl['week']['previous_week_label']} → {hl['week']['week_label']}")
+        for shift in hl.get("consensus_shifts", []):
+            if shift.get("verdict_changed"):
+                ck.text_has(f"홈: 합의 변화 '{shift['question_text']}'", dom,
+                            f"{shift['prev_verdict']} {pct(shift['prev_share'])}")
+                ck.text_has(f"홈: 합의 변화 후 '{shift['question_text']}'", dom,
+                            f"{shift['verdict']} {pct(shift['share'])}")
+        ck.expect("홈: '출처: GenRank.com' 표기", "표시", "출처: GenRank.com" in dom)
+        ck.expect("API /api/highlights = 홈 highlights", "동일",
+                  st_hl == 200 and [i["brand"]["name"] for i in highlights["items"]] == [i["brand"]["name"] for i in hl["items"]],
+                  f"{[i['brand']['name'] for i in highlights['items']]}")
+        ck.expect("홈: 콘솔·페이지 오류 0건", 0, len(errors) == 0, str(errors[:2]))
+
+        # ------------------------------------------------------------ 카테고리 레이더 (카페)
+        errors.clear()
+        page.goto(base + "/#/category/places-cafes", wait_until="networkidle", timeout=120000)
+        page.wait_for_selector("#section-playbook .pb-card", timeout=90000)
+        page.wait_for_timeout(500)
+        dom = page.locator("body").inner_text()
+        ed = cafe["edition"]
+        ck.expect("API radar cafe 200", 200, st_cafe == 200, str(st_cafe))
+        ck.text_has("카테고리: 측정 주차 pill", dom, f"측정 주차 {ed['week_label']} · {ed['week_start']} 에디션")
+        ck.text_has("카테고리: 방법론 버전", dom, f"방법론 v{ed['methodology_version']}")
+        ck.expect("카테고리: '출처: GenRank.com' 표기", "표시", "출처: GenRank.com" in dom)
+        for ins in cafe["insights"]:
+            ck.text_has(f"카테고리: 인사이트({ins['label']}) 배지", dom, ins["badge"])
+            ck.text_has(f"카테고리: 인사이트({ins['label']}) 제목", dom, ins["title"])
+        fq = cafe["focus_question"]["consensus"]
+        ck.text_has("카테고리: 합의 판정", dom, fq["verdict"])
+        ck.text_has("카테고리: 합의 헤드라인", dom, fq["headline"])
+        ck.text_has("카테고리: 가중 합의", dom, f"가중 합의 {pct(fq['agree_weight_share'])}")
+        mp = cafe["mentions"]["most_polarized"]
+        ck.text_has("카테고리: 가장 갈리는 브랜드", dom, mp["name"])
+        ck.text_has("카테고리: 편차 %p", dom, f"편차 {round(mp['gap'] * 100)}%p")
+        for lift in cafe["source_trace"]["top_lifts"][:2]:
+            ck.text_has(f"카테고리: 출처 쏠림 '{lift['brand']}×{lift['domain']}'", dom, f"{lift['brand']} × {lift['domain']} ×{lift['lift']}")
+        if cafe["momentum"]["risers"]:
+            r0 = cafe["momentum"]["risers"][0]
+            ck.text_has("카테고리: 4주 상승 1위", dom, f"{r0['from']}→{r0['to']} ▲{r0['delta']}")
+        for r in cafe["rankings"][:5]:
+            ck.text_has(f"카테고리: 순위표 '{r['name']}' 점수", dom, fmt_num(r["score"]))
+        # 실행 플레이북
+        pb = cafe["playbook"]
+        sel_brand = page.locator("#playbook-body .pb-summary strong").inner_text()
+        ck.expect("플레이북: 기본 브랜드 = API playbook.brand.name", pb["brand"]["name"], sel_brand == pb["brand"]["name"], sel_brand)
+        ck.text_has("플레이북: 브랜드 순위", dom, f"{pb['brand']['rank']}위")
+        titles_dom = page.locator("#playbook-body .pb-title").all_inner_texts()
+        ck.expect("플레이북: 처방 제목 3개가 API와 동일", "3개 일치",
+                  titles_dom == [x["title"] for x in pb["prescriptions"]], f"{len(titles_dom)}개 / API {len(pb['prescriptions'])}개")
+        for i, x in enumerate(pb["prescriptions"]):
+            ck.text_has(f"플레이북: 처방 {x['rank']} 근거", dom, x["evidence"][0])
+        qs_dom = page.locator("#section-playbook .snippet-q").all_inner_texts()
+        ck.expect("플레이북: FAQ 문구 수 = API snippets 수", len(pb["snippets"]), len(qs_dom) == len(pb["snippets"]), f"{len(qs_dom)}개")
+        ck.text_has("플레이북: FAQ 1 답변", dom, pb["snippets"][0]["answer"])
+        ck.text_has("플레이북: 마크다운 미리보기", dom, pb["markdown"][:120])
+        ck.text_has("플레이북: 결과 문장에 측정 주차", dom, f"GenRank.com {ed['week_label']} 측정 기준")
+
+        # 복사·다운로드 = API markdown 과 정확히 일치
+        page.click("#pb-copy-md")
+        page.wait_for_timeout(350)
+        clip = page.evaluate("() => navigator.clipboard.readText()")
+        ck.expect("플레이북: 복사된 마크다운 = API markdown", f"{len(pb['markdown'])}자", clip == pb["markdown"],
+                  f"클립보드 {len(clip)}자 / API {len(pb['markdown'])}자, 동일={clip == pb['markdown']}")
+        with page.expect_download(timeout=15000) as dl_info:
+            page.click("#pb-download-md")
+        dl = dl_info.value
+        dl_text = Path(dl.path()).read_text(encoding="utf-8") if dl.path() else ""
+        ck.expect("플레이북: 다운로드 .md = API markdown", "동일", dl_text == pb["markdown"],
+                  f"{dl.suggested_filename} ({len(dl_text)}자)")
+
+        # 브랜드 전환: UI → API(이디야) 대조
+        if st_pb_ediya == 200 and pb_ediya.get("available"):
+            val = page.evaluate("() => (Array.from(document.querySelectorAll('#playbook-brand option')).find(o => o.textContent.includes('이디야')) || {}).value")
+            if val:
+                page.select_option("#playbook-brand", val)
+                page.wait_for_function("() => (document.querySelector('#playbook-body .pb-summary strong') || {}).textContent === '이디야'", timeout=20000)
+                page.wait_for_timeout(200)
+                t2 = page.locator("#playbook-body .pb-title").all_inner_texts()
+                ck.expect("플레이북: 브랜드 전환(이디야) 제목 = API", "3개 일치",
+                          t2 == [x["title"] for x in pb_ediya["prescriptions"]], str(t2[:1]))
+                dom2 = page.locator("#playbook-body").inner_text()
+                ck.text_has("플레이북(이디야): 출처 쏠림 문장", dom2, pb_ediya["prescriptions"][1]["title"])
+                ck.text_has("플레이북(이디야): FAQ 답변", dom2, pb_ediya["snippets"][0]["answer"])
+
+        ck.expect("API playbook 없는 브랜드 → 404 NOT_FOUND", "404 NOT_FOUND",
+                  st_pb_404 == 404 and pb_404.get("error", {}).get("code") == "NOT_FOUND",
+                  f"{st_pb_404} {pb_404.get('error', {}).get('code')}")
+
+        # 외식 카테고리도 대조
+        page.goto(base + "/#/category/services-restaurant-brands", wait_until="networkidle", timeout=120000)
+        page.wait_for_selector("#section-playbook .pb-card", timeout=90000)
+        page.wait_for_timeout(400)
+        dom_r = page.locator("body").inner_text()
+        ck.text_has("외식: 합의 헤드라인", dom_r, rest["focus_question"]["consensus"]["headline"])
+        ck.text_has("외식: 플레이북 1순위 처방 제목", dom_r, rest["playbook"]["prescriptions"][0]["title"])
+        ck.expect("외식: 측정 주차 pill", ed["week_label"], f"측정 주차 {rest['edition']['week_label']} · {rest['edition']['week_start']} 에디션" in dom_r)
+
+        # 브랜드 진단 (맘스터치)
+        page.goto(base + "/#/brand/" + urllib.parse.quote(entity_id), wait_until="networkidle", timeout=120000)
+        page.wait_for_selector(".profile-head h1", timeout=90000)
+        page.wait_for_timeout(400)
+        dom_b = page.locator("body").inner_text()
+        ck.expect("API entity radar 200", 200, st_ent == 200, str(st_ent))
+        ck.text_has("브랜드: 이름", dom_b, ent["entity"]["name"])
+        c0 = ent["categories"][0]
+        ck.text_has("브랜드: 카테고리 순위", dom_b, f"{c0['total']:,}개 브랜드 중 {c0['rank']}위")
+        for ins in ent["insights"][:3]:
+            ck.text_has(f"브랜드: 인사이트({ins['label']}) 값", dom_b, ins["value"])
+        if ent.get("regions"):
+            ck.text_has("브랜드: 지역 순위", dom_b, ent["regions"][0]["name"])
+        ck.expect("브랜드: '출처: GenRank.com' 표기", "표시", "출처: GenRank.com" in dom_b)
+        ck.expect("카테고리·브랜드: 콘솔·페이지 오류 0건", 0, len(errors) == 0, str(errors[:2]))
+        ctx.close()
+
+        # ------------------------------------------------------------ 모바일 390×844 핵심 수치
+        mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        mp = mctx.new_page()
+        merrors: list[str] = []
+        mp.on("console", lambda m: merrors.append(m.text) if m.type == "error" else None)
+        mp.on("pageerror", lambda e: merrors.append(str(e)))
+        mp.goto(base + "/", wait_until="networkidle", timeout=120000)
+        mp.wait_for_selector("#home-highlights .hl-card", timeout=90000)
+        mp.wait_for_timeout(300)
+        mdom = mp.locator("body").inner_text()
+        ck.text_has("모바일 홈: 측정 주차", mdom, wk["week_label"])
+        for item in hl["items"]:
+            ck.text_has(f"모바일 홈: 하이라이트 '{item['brand']['name']}'", mdom, item["brand"]["name"])
+        mp.goto(base + "/#/category/places-cafes", wait_until="networkidle", timeout=120000)
+        mp.wait_for_selector("#section-playbook .pb-card", timeout=90000)
+        mp.wait_for_timeout(300)
+        mdom = mp.locator("body").inner_text()
+        ck.text_has("모바일 카테고리: 합의 판정", mdom, fq["verdict"])
+        ck.text_has("모바일 카테고리: 플레이북 1순위 처방", mdom, pb["prescriptions"][0]["title"])
+        ck.expect("모바일 카테고리: 플레이북 카드 3개", 3, mp.locator("#section-playbook .pb-card").count() == 3)
+        ck.expect("모바일: 가로 스크롤 없음", "scrollWidth<=390", mp.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"))
+        ck.expect("모바일: 콘솔·페이지 오류 0건", 0, len(merrors) == 0, str(merrors[:2]))
+        mctx.close()
+        browser.close()
+
+    passed = sum(1 for x in ck.items if x["ok"])
+    failed = [x for x in ck.items if not x["ok"]]
+    report = {"meta": meta, "passed": passed, "total": len(ck.items), "ok": not failed, "checks": ck.items}
+    Path(args.report).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\n결과: PASS={passed} FAIL={len(failed)} · report={args.report}")
+    if failed:
+        print("FAILURES:")
+        for x in failed:
+            print(" -", x["check"], "| expected:", x["expected"], "| actual:", x["actual"])
+    return 0 if not failed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

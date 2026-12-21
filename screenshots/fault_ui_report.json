@@ -1,0 +1,150 @@
+{
+  "started": "2026-12-21 12:45:05",
+  "partial_api": {
+    "status": 200,
+    "partial": [
+      {
+        "section": "matrix",
+        "message": "GenRank API 분당 호출 한도에 걸렸습니다. 잠시 뒤 다시 시도해 주세요.",
+        "code": "RATE_LIMITED",
+        "status": 429,
+        "stale": false
+      },
+      {
+        "section": "citations",
+        "message": "GenRank.com 지수가 잠시 응답하지 않습니다. 저장된 캐시가 있으면 캐시를 보여 줍니다.",
+        "code": "UNAVAILABLE",
+        "status": 503,
+        "stale": false
+      }
+    ],
+    "elapsed": 2.01
+  },
+  "stale_api": {
+    "status": 200,
+    "partial": [
+      {
+        "section": "rankings",
+        "message": "GenRank.com 지수가 잠시 응답하지 않습니다. 저장된 캐시가 있으면 캐시를 보여 줍니다. (이전 응답 캐시)",
+        "stale": true
+      }
+    ]
+  },
+  "quota_api": {
+    "status": 429,
+    "error": {
+      "code": "QUOTA_EXCEEDED",
+      "message": "오늘 또는 이번 달 API 호출 한도를 모두 사용했습니다. 저장된 캐시가 있으면 캐시를 보여 줍니다.",
+      "status": 429
+    }
+  },
+  "brand503_api": {
+    "status": 503,
+    "error": {
+      "code": "UNAVAILABLE",
+      "message": "GenRank.com 지수가 잠시 응답하지 않습니다. 저장된 캐시가 있으면 캐시를 보여 줍니다.",
+      "status": 503
+    }
+  },
+  "passed": 16,
+  "total": 16,
+  "ok": true,
+  "checks": [
+    {
+      "check": "준비: 정상 상태 카테고리 레이더 200",
+      "expected": "200",
+      "actual": "partial=0",
+      "ok": true
+    },
+    {
+      "check": "준비: 정상 상태 브랜드 진단 200",
+      "expected": "200",
+      "actual": "200",
+      "ok": true
+    },
+    {
+      "check": "A. 부분 실패: API는 200 유지 + partial 2건",
+      "expected": "200/2",
+      "actual": "200 / ['matrix', 'citations']",
+      "ok": true
+    },
+    {
+      "check": "A. 부분 실패 배너 표시",
+      "expected": "일부 데이터를 불러오지 못했습니다",
+      "actual": "일부 데이터를 불러오지 못했습니다. 나머지 분석은 그대로 볼 수 있습니다. GenRank API 분당 호출 한도에 걸렸습니다. 잠시 뒤 다시 시도해 주세요. GenRank.com 지수가 잠시 응답하",
+      "ok": true
+    },
+    {
+      "check": "A. 배너에 503 안내 문구",
+      "expected": "GenRank.com 지수가 잠시 응답하지 않습니다",
+      "actual": "통과",
+      "ok": true
+    },
+    {
+      "check": "A. 배너에 429 안내 문구",
+      "expected": "분당 호출 한도",
+      "actual": "통과",
+      "ok": true
+    },
+    {
+      "check": "A. 실패 섹션은 빈 안내, 나머지는 정상",
+      "expected": "합의·모멘텀·동시 언급 표시",
+      "actual": "통과",
+      "ok": true
+    },
+    {
+      "check": "A. 모바일(390×844) 부분 실패 배너 + 가로 스크롤 없음",
+      "expected": "배너 표시 & scrollWidth<=390",
+      "actual": "통과",
+      "ok": true
+    },
+    {
+      "check": "B. stale: 상류 503에도 200 + '(이전 응답 캐시)' 안내",
+      "expected": "stale 1건",
+      "actual": "만료시킨 캐시 1개 / GenRank.com 지수가 잠시 응답하지 않습니다. 저장된 캐시가 있으면 캐시를 보여 줍니다. (이전 응답 캐시)",
+      "ok": true
+    },
+    {
+      "check": "B. UI: '(이전 응답 캐시)' 배너 + 순위 데이터 유지",
+      "expected": "배너 & 순위표 표시",
+      "actual": "통과",
+      "ok": true
+    },
+    {
+      "check": "C. 429 QUOTA_EXCEEDED: API 429 + 한국어 안내",
+      "expected": "429/오늘 또는 이번 달 API 호출 한도",
+      "actual": "429 오늘 또는 이번 달 API 호출 한도를 모두 사용했습니다. 저장된 캐시가 있으면 캐시를 보여 줍니다.",
+      "ok": true
+    },
+    {
+      "check": "C. UI: 오류 패널 + 한도 안내 + 다시 시도 버튼",
+      "expected": "모두 표시",
+      "actual": "데이터를 불러오지 못했습니다  오늘 또는 이번 달 API 호출 한도를 모두 사용했습니다. 저장된 캐시가 있으면 캐시를 보여 줍니다.  다시 시도  문제가 계속되면 서버 상태(/api/status)를",
+      "ok": true
+    },
+    {
+      "check": "C. 모바일(390×844) 오류 패널 + 가로 스크롤 없음",
+      "expected": "버튼 잘림 없음",
+      "actual": "통과",
+      "ok": true
+    },
+    {
+      "check": "D. 503 브랜드: API 503 + 한국어 안내",
+      "expected": "503/GenRank.com 지수가 잠시 응답하지 않습니다",
+      "actual": "503 GenRank.com 지수가 잠시 응답하지 않습니다. 저장된 캐시가 있으면 캐시를 보여 줍니다.",
+      "ok": true
+    },
+    {
+      "check": "D. UI: 503 오류 패널 + 다시 시도 버튼",
+      "expected": "표시",
+      "actual": "데이터를 불러오지 못했습니다  GenRank.com 지수가 잠시 응답하지 않습니다. 저장된 캐시가 있으면 캐시를 보여 줍니다.  다시 시도  문제가 계속되면 서버 상태(/api/s",
+      "ok": true
+    },
+    {
+      "check": "D. '다시 시도' 클릭 후 정상 복구",
+      "expected": "맘스터치 화면",
+      "actual": "맘스터치",
+      "ok": true
+    }
+  ]
+}

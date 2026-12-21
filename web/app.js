@@ -240,7 +240,8 @@
       "합의도·편향·모멘텀·출처 쏠림(lift) 지표는 GenRank.com이 공개한 카운트로 이 서비스가 자체 계산한 값이며 계산식은 각 섹션에 적어 두었습니다. " +
       "데이터 출처: <strong>GenRank.com</strong></div></div>";
 
-    view.innerHTML = hero + statCards + sampleCards + howCards + note;
+    var hlHtml = renderHomeHighlights(home);
+    view.innerHTML = hero + statCards + hlHtml + sampleCards + howCards + note;
     updateHeroMode(home);
 
     var form = document.getElementById("search-form");
@@ -251,6 +252,42 @@
         doSearch(input ? input.value : "");
       });
     }
+  }
+
+  function renderHomeHighlights(home) {
+    var hl = home.highlights || {};
+    var items = hl.items || [];
+    if (!items.length) return "";
+    var hw = hl.week || home.week || {};
+    var shiftsHtml = "";
+    (hl.consensus_shifts || []).forEach(function (s) {
+      var changed = !!s.verdict_changed || (s.prev_share !== null && s.prev_share !== undefined && Math.abs(s.delta_share || 0) >= 0.01);
+      if (!changed) return;
+      var sw = (s.switched || []).map(function (x) { return esc(x.model) + " " + esc(x.from) + "→" + esc(x.to); }).join(" · ");
+      shiftsHtml += '<div class="hl-shift"><span class="hl-shift-q">‘' + esc(s.question_text || "") + '’</span>' +
+        '<span class="hl-shift-v"><span class="badge badge-gray">' + esc(s.prev_verdict || "—") + " " + (s.prev_share === null || s.prev_share === undefined ? "—" : pct(s.prev_share)) + '</span> → <span class="badge badge-accent">' + esc(s.verdict || "—") + " " + pct(s.share) + "</span></span>" +
+        (sw ? '<span class="hl-shift-sw">1순위 전환: ' + sw + "</span>" : "") + "</div>";
+    });
+    var cards = items.map(function (item) {
+      var delta = item.rank_delta;
+      var deltaHtml = "";
+      if (delta !== null && delta !== undefined) {
+        deltaHtml = delta > 0 ? '<span class="badge badge-up">▲' + delta + "</span>" : (delta < 0 ? '<span class="badge badge-down">▼' + Math.abs(delta) + "</span>" : '<span class="badge badge-flat">유지</span>');
+      }
+      var rankText = item.rank !== null && item.rank !== undefined ? item.rank + "위" : "";
+      return '<article class="card hl-card"><div class="hl-card-top"><span class="hl-place">' + esc(item.place) + '</span>' +
+        '<div class="hl-title-wrap"><h3 class="hl-name">' + esc(item.brand.name) + '</h3><span class="hl-cat">' + esc(item.category_name) + (rankText ? " · " + rankText : "") + "</span></div>" + deltaHtml + "</div>" +
+        '<p class="hl-headline">' + esc(item.headline || "") + "</p>" +
+        '<ul class="hl-reasons">' + (item.reasons || []).map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
+        '<div class="hl-actions"><a class="btn btn-sm" href="' + esc(item.link || "#/") + '">브랜드 진단 →</a><a class="btn btn-sm btn-ghost" href="' + esc(item.category_link || "#/") + '">카테고리 레이더</a></div></article>';
+    }).join("");
+    return '<section class="section highlights mt-16" id="home-highlights" aria-label="이번 주 변화 하이라이트">' +
+      '<div class="section-head"><span class="section-num hl-num">주간</span><h2 class="section-title">이번 주 변화 하이라이트 TOP 3</h2>' +
+      '<span class="pill pill-week">' + esc(hw.previous_week_label || "직전 주차") + " → " + esc(hw.week_label || "이번 주차") + "</span></div>" +
+      '<p class="section-desc">각 카테고리 상위 20위 안에서 직전 주차 대비 <strong>순위</strong>와 <strong>AI 1순위 합의</strong>가 가장 크게 움직인 브랜드입니다. 매주 월요일 새 에디션이 완료되면 이 목록이 바뀝니다 — 다시 열어 볼 이유.</p>' +
+      (shiftsHtml ? '<div class="hl-shifts mt-8">' + shiftsHtml + "</div>" : "") +
+      '<div class="hl-grid mt-12">' + cards + "</div>" +
+      '<p class="hint">변화 점수 = |1주 순위 변화|×1.5 + |1순위 가중치 변화|×8 + 1순위 전환 AI 수×0.5 + 합의 판정 변화 보정 1.5 · 측정 주차 ' + esc(hw.week_label || "") + " (" + esc(hw.week_start || "") + " 에디션) · 출처: GenRank.com" + (hl.demo ? " · 데모 모드" : "") + "</p></section>";
   }
 
   function updateHeroMode(home) {
@@ -343,6 +380,9 @@
       }).join("") + "</section>";
     }
 
+    // 2차 개선: 이번 주 실행 플레이북 (진단 → 처방 → FAQ 문구 → 리포트)
+    html += renderPlaybookSection(d);
+
     html += '<div class="stack-lg mt-16">';
 
     // 1. 합의 vs 편향
@@ -373,6 +413,128 @@
 
     view.innerHTML = html;
     bindCategoryEvents(d);
+  }
+
+  function renderPlaybookSection(d) {
+    var pb = d.playbook || {};
+    var html = '<section class="section card playbook" id="section-playbook" aria-label="이번 주 실행 플레이북">' +
+      '<div class="section-head"><span class="section-num playbook-num">실행</span><h2 class="section-title">이번 주 실행 플레이북 — GEO 액션</h2><span class="badge badge-accent">진단 → 처방</span></div>' +
+      '<p class="section-desc">쏠림 진단에서 끝나지 않고, 선택한 브랜드의 AI별 편향·인용 출처 lift를 바탕으로 <strong>이번 주 바로 실행할 처방 3가지</strong>, <strong>AI 추천 보강용 FAQ·비교 문구</strong>, <strong>1클릭 마크다운 리포트</strong>를 자동 생성합니다.</p>';
+    if (!pb || pb.available === false) {
+      html += '<div class="empty-note">' + esc((pb && pb.note) || "이 카테고리에서는 실행 플레이북을 만들 수 없습니다.") + "</div></section>";
+      return html;
+    }
+    var brands = pb.brands || [];
+    html += '<div class="control-row"><label class="control-label" for="playbook-brand">플레이북 브랜드</label>' +
+      '<select class="select" id="playbook-brand" aria-label="플레이북을 만들 브랜드 선택">' +
+      brands.map(function (b) {
+        var sel = pb.brand && String(b.id) === String(pb.brand.id) ? " selected" : "";
+        return '<option value="' + esc(b.id) + '"' + sel + ">" + esc(b.name) + (b.rank ? " (" + b.rank + "위)" : "") + "</option>";
+      }).join("") + "</select>" +
+      '<span class="hint" id="playbook-status" role="status"></span></div>' +
+      '<div id="playbook-body">' + renderPlaybookBody(pb) + "</div></section>";
+    return html;
+  }
+
+  function renderPlaybookBody(pb) {
+    var b = pb.brand || {};
+    var ed = pb.edition || {};
+    var hi = b.bias && b.bias.highest;
+    var lo = b.bias && b.bias.lowest;
+    var html = '<div class="pb-summary">' +
+      '<div><span class="pb-sum-label">대상</span><strong>' + esc(b.name) + '</strong> <span class="muted small">' + esc((pb.category || {}).name_ko || "") + (b.rank !== null && b.rank !== undefined ? " " + b.rank + "위" : "") + (b.score !== null && b.score !== undefined ? " · " + num(b.score) + "점" : "") + "</span></div>" +
+      (hi && lo ? '<div><span class="pb-sum-label">약점 AI</span>' + esc(lo.name) + " " + pct(lo.rate, 1) + ' <span class="muted small">↔ 최강 ' + esc(hi.name) + " " + pct(hi.rate, 1) + "</span></div>" : "") +
+      '<div><span class="pb-sum-label">측정</span>' + esc(ed.week_label || "") + " · " + esc(ed.week_start || "") + " 에디션 · 출처: GenRank.com</div></div>";
+    html += '<div class="pb-grid mt-12">' + (pb.prescriptions || []).map(function (p) {
+      return '<article class="pb-card"><div class="pb-head"><span class="pb-num">' + esc(p.rank) + '</span><span class="pb-kind">' + esc(p.kind_label || p.kind) + "</span></div>" +
+        '<h3 class="pb-title">' + esc(p.title) + "</h3>" +
+        '<div class="pb-target"><span class="control-label">대상</span> ' + esc(p.target || "—") + "</div>" +
+        '<ul class="pb-evidence">' + (p.evidence || []).map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul>" +
+        '<div class="pb-action"><span class="control-label">이번 주 실행</span><p>' + esc(p.action) + "</p></div>" +
+        (p.channels && p.channels.length ? '<div class="type-bars">' + p.channels.map(function (c) { return '<span class="type-chip">' + esc(c) + "</span>"; }).join("") + "</div>" : "") +
+        '<p class="pb-metric"><strong>확인 지표</strong> ' + esc(p.metric || "") + "</p></article>";
+    }).join("") + "</div>";
+    html += '<div class="pb-report-bar mt-16"><div><strong>실행 리포트</strong><span class="hint"> 처방 3가지 + FAQ 문구를 마크다운/텍스트로 복사하거나 .md로 저장합니다.</span></div>' +
+      '<div class="pb-buttons">' +
+      '<button type="button" class="btn btn-sm" id="pb-copy-md">📋 마크다운 리포트 복사</button>' +
+      '<button type="button" class="btn btn-sm btn-ghost" id="pb-download-md">⬇ .md 저장</button>' +
+      '<button type="button" class="btn btn-sm btn-ghost" id="pb-copy-text">📋 텍스트 요약 복사</button>' +
+      "</div></div>";
+    html += '<h3 class="card-title mt-16" style="font-size:15px">AI 추천 보강용 FAQ·비교 문구 <span class="badge badge-teal">복사해 게시</span></h3>' +
+      '<p class="card-sub">GenRank.com 측정값만으로 만든 문구입니다. 대표 메뉴·가격·지점 같은 사실 정보만 실제 값으로 채워 홈페이지 FAQ·네이버 스마트플레이스·블로그에 게시하세요.</p>' +
+      '<div class="snippet-list mt-8">' + (pb.snippets || []).map(function (s) {
+        return '<article class="snippet-card"><div class="snippet-head"><span class="badge badge-accent">' + esc(s.label) + '</span><button type="button" class="btn btn-sm btn-ghost snippet-copy" data-snippet="' + esc(s.id) + '">복사</button></div>' +
+          '<div class="snippet-q">Q. ' + esc(s.question) + '</div><div class="snippet-a">A. ' + esc(s.answer) + "</div>" +
+          '<p class="hint">게시 추천 위치: ' + esc(s.where || "") + " · " + esc(s.note || "") + "</p></article>";
+      }).join("") + "</div>";
+    html += '<details class="pb-md mt-12"><summary>마크다운 리포트 미리보기 (복사·저장용)</summary><pre class="pb-md-pre" id="pb-md-preview">' + esc(pb.markdown || "") + "</pre></details>";
+    return html;
+  }
+
+  function playbookPlainText(pb) {
+    var b = pb.brand || {}, ed = pb.edition || {};
+    var lines = ["[GenRank 실행 플레이북] " + (b.name || "") + " · " + ((pb.category || {}).name_ko || "") + " · 측정 주차 " + (ed.week_label || "") + " (" + (ed.week_start || "") + " 에디션) · 출처: GenRank.com", ""];
+    (pb.prescriptions || []).forEach(function (p) {
+      lines.push("처방 " + p.rank + ". [" + (p.kind_label || p.kind) + "] " + p.title);
+      lines.push("  - 실행: " + p.action);
+    });
+    lines.push("");
+    (pb.snippets || []).forEach(function (s) { lines.push("Q. " + s.question); lines.push("A. " + s.answer); lines.push(""); });
+    lines.push("데이터 출처: GenRank.com (합의·편향·lift는 자체 계산)");
+    return lines.join("\n");
+  }
+
+  function copyTextToClipboard(text, okMessage) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      var ok = false;
+      try { ta.select(); ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okMessage : "복사하지 못했습니다. 마크다운 미리보기를 길게 눌러 복사해 주세요.");
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMessage); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function downloadTextFile(filename, text) {
+    var blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function bindPlaybookBodyEvents(pb) {
+    if (!pb) return;
+    var copyMd = document.getElementById("pb-copy-md");
+    if (copyMd) copyMd.addEventListener("click", function () { copyTextToClipboard(pb.markdown || "", "마크다운 실행 리포트를 복사했습니다"); });
+    var copyText = document.getElementById("pb-copy-text");
+    if (copyText) copyText.addEventListener("click", function () { copyTextToClipboard(playbookPlainText(pb), "텍스트 요약을 복사했습니다"); });
+    var dl = document.getElementById("pb-download-md");
+    if (dl) dl.addEventListener("click", function () {
+      var name = "genrank-playbook-" + ((pb.category || {}).key || "category") + "-" + ((pb.brand || {}).name || "brand") + "-" + (((pb.edition || {}).week_label) || "") + ".md";
+      downloadTextFile(name, pb.markdown || "");
+      toast(".md 리포트를 저장했습니다");
+    });
+    view.querySelectorAll(".snippet-copy").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-snippet");
+        var snip = (pb.snippets || []).filter(function (s) { return s.id === id; })[0];
+        if (snip) copyTextToClipboard("Q. " + snip.question + "\nA. " + snip.answer, "FAQ 문구를 복사했습니다");
+      });
+    });
   }
 
   function renderQuestionDetail(qd) {
@@ -421,6 +583,7 @@
           '<td class="num">' + (row.spread !== null && row.spread !== undefined ? "±" + row.spread : "—") + "</td></tr>";
       }).join("") +
       "</tbody></table></div>" +
+      '<p class="hint table-hint">← 좌우로 밀어서 표 전체를 볼 수 있습니다.</p>' +
       '<p class="hint">‘종합’은 GenRank.com 질문 순위이며, ‘~’ 표시는 API가 질문 순위를 주지 않아 모델별 순위를 가중 평균해 레이더가 계산한 값입니다. ‘격차’는 브랜드가 언급된 AI 서비스 중 가장 좋은 순위와 나쁜 순위의 차이입니다.</p>';
 
     // AI별 답변 카드
@@ -489,6 +652,7 @@
         return '<tr><td class="name">' + brandLink(r.id, r.name) + (r.rank ? ' <span class="muted small">' + r.rank + "위</span>" : "") + "</td>" + cells +
           '<td class="num">' + (r.gap !== null && r.gap !== undefined ? (Math.round(r.gap * 100)) + "%p" : "—") + "</td></tr>";
       }).join("") + "</tbody></table></div></div>" +
+      '<p class="hint table-hint">← 좌우로 밀어서 AI별 언급 표 전체를 볼 수 있습니다.</p>' +
       '<p class="hint">칸 숫자 = 해당 AI 서비스의 4주 답변 32개 중 이 브랜드를 언급한 답변 수(GenRank.com /categories/{key}/matrix). 색이 진할수록 많이 언급했습니다. ‘편차’는 가장 많이 언급한 AI와 가장 적게 언급한 AI의 언급률 차이입니다.</p>' +
       "</section>";
     return html;
@@ -607,7 +771,8 @@
           "<td>" + RC.sparkline(moRow.spark || [], {}) + "</td>" +
           '<td><a class="small strong" href="#/brand/' + safeId(r.id) + '">진단 →</a></td></tr>';
       }).join("") + "</tbody></table></div>" +
-      '<p class="hint">1주 변화 = 직전 에디션(2026-50) 대비 순위. 4주 변화 = 최근 4주 창의 시작 주 대비 순위(양수면 상승). 스파크라인은 측정 주별 순위이며 위로 갈수록 상위입니다.</p>' +
+      '<p class="hint table-hint">← 좌우로 밀어서 순위표 전체를 볼 수 있습니다.</p>' +
+      '<p class="hint">1주 변화 = 직전 에디션(직전 주차) 대비 순위. 4주 변화 = 최근 4주 창의 시작 주 대비 순위(양수면 상승). 스파크라인은 측정 주별 순위이며 위로 갈수록 상위입니다.</p>' +
       "</section>";
     return html;
   }
@@ -664,6 +829,32 @@
         if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
+
+    // 실행 플레이북: 브랜드 변경 시 /api/categories/{key}/playbook?brand= 재호출
+    var pbBrand = document.getElementById("playbook-brand");
+    if (pbBrand) {
+      bindPlaybookBodyEvents(d.playbook);
+      pbBrand.addEventListener("change", function () {
+        var body = document.getElementById("playbook-body");
+        var status = document.getElementById("playbook-status");
+        if (!body) return;
+        if (status) status.textContent = "플레이북을 다시 만드는 중입니다…";
+        var url = "/api/categories/" + encodeURIComponent(d.category.key) + "/playbook?brand=" + encodeURIComponent(pbBrand.value);
+        fetchJSON(url).then(function (pb) {
+          if (status) status.textContent = "";
+          if (!pb || pb.available === false) {
+            body.innerHTML = '<div class="empty-note">' + esc((pb && pb.note) || "이 브랜드의 플레이북을 만들 수 없습니다.") + "</div>";
+            return;
+          }
+          body.innerHTML = renderPlaybookBody(pb);
+          bindPlaybookBodyEvents(pb);
+          toast(pb.brand.name + " 기준 플레이북을 갱신했습니다");
+        }).catch(function (err) {
+          if (status) status.textContent = "";
+          body.innerHTML = '<div class="alert alert-red" role="alert">' + esc(err.message || "플레이북을 불러오지 못했습니다.") + "</div>";
+        });
+      });
+    }
 
     var select = document.getElementById("focus-question");
     if (select) {
