@@ -1,24 +1,25 @@
-# 테스트·검증 결과 보고 — GenRank AI 편향·합의 레이더 (v3.0)
+# 테스트·검증 결과 보고 — GenRank 경쟁사 AI 공략 워크벤치 (Weekly Rival Action Workbench) (v4.0)
 
-- 최초 작성: 2026-12-19 (v1.0) · 2026-12-21 2차 개선(v2.0) · **2026-12-21 3차 개선(v3.0) 검증으로 갱신**
+- 최초 작성: 2026-12-19 (v1.0) · 2026-12-21 2차 개선(v2.0) · 2026-12-21 3차 개선(v3.0) · **2026-12-21 4차 개선(v4.0) 검증으로 갱신**
 - 환경: Linux 샌드박스, Python 3.12.16, 표준 라이브러리만 사용 (외부 패키지 불필요). 검증 보조로만 Playwright 1.66.1(headless Chromium), quickjs, esprima 사용 — 앱 런타임 의존성에는 없음.
 - 실행 위치: `genrank-contest/dev/`
-- 대상: 로컬 `server.py`(실API 모드/데모 모드) + **Render 실배포 https://genrank-ai-bias-radar.onrender.com** (v3.0 자동 배포 2026-12-21)
+- 대상: 로컬 `server.py`(실API 모드/데모 모드) + **Render 실배포 https://genrank-ai-bias-radar.onrender.com** (v4.0 자동 배포 2026-12-21)
 - 모드: `GENRANK_API_KEY` 미설정 → 데모 모드(2026-51 공개 데이터) / 발급 키 → 실API 모드(**측정 주차 2026-52 · 2026-12-20 에디션 · 방법론 v7.2**)
 
-## 요약 (v3.0)
+## 요약 (v4.0)
 
 | 점검 | 결과 | 비고 |
 |---|---|---|
-| 단위 테스트 (`tests/test_analytics.py`) | **35/35 통과** | v2 30개 + **1:1 시뮬레이터 4개·verify 1개** 추가 |
-| HTTP 스모크 테스트 (`tests/smoke_test.sh`) | **66/66 통과** | v2 54개 + `/versus`(기본 3·브랜드 쌍 2·404 2)·`/verify`(기본 3·브랜드 쌍 2) 12개 추가 |
+| 단위 테스트 (`tests/test_analytics.py`) | **35/35 통과** | v3의 1:1 공략 워크벤치 4개·verify 1개 유지, 브리프 제목(`# GenRank 경쟁사 AI 공략 브리프 (Weekly Rival Action Workbench)`) 갱신 |
+| HTTP 스모크 테스트 (`tests/smoke_test.sh`) | **66/66 통과** | v3 66개 유지 + `index.html(v4)` 정적 검증 강화: viewport `initial-scale=1.0` · 인라인 `@media (max-width: 680px)` · 정적 서비스 한 줄 설명 · 작품명 |
 | 실API 모드 통합 흐름 (`tests/live_flow_test.py`) | **통과** | 가짜 GenRank v2 업스트림: Bearer·language=ko·캐시·304·503 재시도·키 비노출 |
-| **Render 실배포 확인** | **통과** | `/api/health` live · `/api/home` 2026-52·highlights TOP 3 · `/api/categories/places-cafes/versus?brand=이디야&rival=컴포즈커피` 200 · `/verify` **34/34 일치** |
-| **화면 표시 수치 ↔ API 원문 대조** (`tests/verify_display_matches_api.py`, Render 실배포 대상) | **124/124 통과** | v2 88건 + v3 36건(히어로·1:1 시뮬레이터·API v2 대조 모달·모바일 대조 모달) → `screenshots/display_match_report.json` |
-| **Playwright 데스크톱+모바일 실화면 검증** (`tests/playwright_verify.py`, Render 실배포 대상) | **39/39 통과** | 가로 스크롤 0(모바일 390), 넘침 0, 버튼 잘림 0, 콘솔 오류 0 · 히어로 배지·주간 체크 카드·시뮬레이터 체크 유지(localStorage)·브랜드 쌍 전환·공략 메모 복사·대조 모달 34행 ✓·모바일 대조 모달 → `screenshots/verification_report_live.json` |
-| 데모 모드 Playwright 검증 | **39/39 통과** | 같은 스크립트를 데모 서버(2026-51)로 실행 (2026-12-21) |
+| **Render 실배포 확인 (v4.0)** | **통과** | `/api/health` live · `/api/home` 2026-52·highlights TOP 3 · `/api/categories/places-cafes/versus?brand=이디야&rival=컴포즈커피` 200(브리프 4,350자) · `/verify` **34/34 일치** · 배포된 `index.html` 정적 v4 검증(viewport·인라인 `@media (max-width: 680px)`·서비스 한 줄 설명) |
+| **화면 표시 수치 ↔ API 원문 대조** (`tests/verify_display_matches_api.py`, Render 실배포 대상) | **124/124 통과** | v2 88건 + v3 36건 유지. v4에서는 홈·카테고리의 접이식 `<details id="evidence-details">`를 사용자처럼 펼쳐 대조 → `screenshots/display_match_report.json` |
+| **Playwright 데스크톱+모바일 실화면 검증** (`tests/playwright_verify.py`, Render 실배포 대상) | **64/64 통과** | 정적 HTML 4건(viewport `initial-scale=1.0`·인라인 `@media (max-width: 680px)`·JS 전 서비스 한 줄 설명·작품명) + 데스크톱 홈 워크벤치(① 선택·빠른 시작 4 → ② 처방·FAQ 문구 4 → ③ 체크리스트 5·완료율 1/5·20% 진행 바·localStorage 유지·초기화·브리프 복사/`.md` 다운로드 일치·브랜드 쌍 변경·카테고리 전환) + 첫 화면 대시보드 비노출(details 닫힘·보이는 표 0) + 홈·카테고리·모바일 대조 모달 34행 ✓ + 680px 1열 스택 + 가로 스크롤 0 · 콘솔 오류 0 → `screenshots/verification_report_live.json` |
+| 데모 모드 Playwright 검증 | **64/64 통과** | 같은 스크립트를 데모 서버(2026-51)로 실행 (2026-12-21) |
 | **429/503/stale 오류 UI 검증** (`tests/fault_ui_check.py`) | **16/16 통과** | 부분 오류 배너(503+429), 이전 응답 캐시(stale) 배지, 429 QUOTA_EXCEEDED 오류 패널, 503 브랜드 오류→다시 시도→복구 → `screenshots/fault_ui_report.json` |
-| 실브라우저 화면 캡처 | **통과** | Render 실배포 대상 `screenshots/live_*.png`, `screenshots/mobile_*.png`, `docs/screenshots/*.png` (히어로·시뮬레이터·대조 모달·모바일·오류) |
+| 실브라우저 화면 캡처 | **통과** | Render 실배포 대상 `screenshots/live_*.png`, `screenshots/mobile_*.png`, `docs/screenshots/*.png` (v4 홈 워크벤치·접이식 근거 데이터·체크리스트·대조 모달·모바일·오류) |
+| 프론트엔드 렌더링 점검 (`tests/run_frontend_check.py`, quickjs) | **통과** | 홈(v4 워크벤치)·카테고리·브랜드·오류 화면 렌더링 예외 0 |
 | JS 문법 검사 (esprima) | **통과** | `web/app.js` 파싱 오류 없음 |
 | 실API 잘못된 키 | (v1 검증 유지) | 실제 GenRank.com 호출 → 401 한국어 오류 JSON, 키 값 비노출 |
 
@@ -29,7 +30,7 @@ cd genrank-contest/dev
 python3 -m unittest discover -s tests -p 'test_*.py' -v     # 35 tests
 bash tests/smoke_test.sh 8790                                # 66 checks
 python3 tests/live_flow_test.py                              # fake upstream 실API 흐름
-python3 tests/playwright_verify.py --base https://genrank-ai-bias-radar.onrender.com --label live   # 39 checks
+python3 tests/playwright_verify.py --base https://genrank-ai-bias-radar.onrender.com --label live   # 64 checks
 python3 tests/fault_ui_check.py                              # 429/503/stale 주입 + 스크린샷 (16)
 python3 tests/verify_display_matches_api.py --base https://genrank-ai-bias-radar.onrender.com --expect-week 2026-52   # 124 checks
 python3 tests/run_frontend_check.py                          # (선택, quickjs)
@@ -53,7 +54,7 @@ Ran 35 tests in 0.052s — OK
 
 **v3 신규 테스트 (2026-52 실API 스냅샷 `tests/fixtures/live_2026_52_*.json`, 키 문자열 없음)**
 
-- `test_versus_live_2026_52_cafe_challenger`: 이디야(8위) vs 컴포즈커피(1위) → 우선 보강 AI 모델 `Naver AI Briefing` **-21.9%p**, 채널 `a-ha.io`·`blog.naver.com`; 우선 보강 출처 유형 `커뮤니티` **-16.9%p**, 채널 `a-ha.io`; 체크리스트 종류 `[weak_ai, source_gap, consensus, strength, weekly]` 5개, 근거·실행·지표 완비; 제목에 `21.9%p`·`커뮤니티`·`1순위 탈환`; 맞춤 문구 ≥4, 비교 문구에 `이디야 8위(87.3점)`; 마크다운 `# GenRank 1:1 공략 시뮬레이터 — 이디야 vs 컴포즈커피`·`출처: GenRank.com`·`2026-52`.
+- `test_versus_live_2026_52_cafe_challenger`: 이디야(8위) vs 컴포즈커피(1위) → 우선 보강 AI 모델 `Naver AI Briefing` **-21.9%p**, 채널 `a-ha.io`·`blog.naver.com`; 우선 보강 출처 유형 `커뮤니티` **-16.9%p**, 채널 `a-ha.io`; 체크리스트 종류 `[weak_ai, source_gap, consensus, strength, weekly]` 5개, 근거·실행·지표 완비; 제목에 `21.9%p`·`커뮤니티`·`1순위 탈환`; 맞춤 문구 ≥4, 비교 문구에 `이디야 8위(87.3점)`; 마크다운 `# GenRank 경쟁사 AI 공략 브리프 (Weekly Rival Action Workbench) — 이디야 vs 컴포즈커피`·`출처: GenRank.com`·`2026-52`.
 - `test_versus_live_2026_52_cafe_leader_and_same_brand`: 컴포즈커피 vs 이디야 → 방어 1순위 `Naver AI Tab` **+3.1%p(가장 작은 격차)**, 출처 유형 `public`, `핵심 질문 1순위 방어`; 같은 브랜드 쌍은 `LookupError`.
 - `test_versus_live_2026_52_restaurant`: 버거킹(3위) vs 맘스터치(1위) → `Naver AI Briefing` **-12.5%p**, 출처 유형 `언론`(카테고리 평균 대비 **-14.0%p**), `1순위 탈환`.
 - `test_versus_service_demo_default_switch_and_404`: 데모 레이더에 기본 `versus`(컴포즈커피 vs 투썸) 포함, 브랜드 쌍 전환, 없는 브랜드·같은 브랜드 404.
@@ -83,7 +84,7 @@ GET /api/categories/places-cafes/versus?brand=이디야&rival=컴포즈커피
     → brand 이디야 8위 87.275점 · rival 컴포즈커피 1위 194.1346점
     → priority_model Naver AI Briefing (18.8% vs 40.6%, -21.9%p, channels a-ha.io·blog.naver.com)
     → priority_type 커뮤니티 (0.0% vs 16.9%, -16.9%p, category 10.3%, channel a-ha.io)
-    → checklist 5개 · snippets 4개 · markdown 4,306자 · comention 33회
+    → checklist 5개 · snippets 4개 · markdown(팀 공유용 브리프) 4,350자 · comention 33회
 GET /api/categories/services-restaurant-brands/versus?brand=버거킹&rival=맘스터치
     → 버거킹 3위 92.4471점 vs 맘스터치 1위 111.0476점 · Naver AI Briefing 12.5% vs 25.0% (-12.5%p)
     → priority_type 언론 (0.0% vs 카테고리 14.0%, -14.0%p) · checklist 5 · markdown 4,028자
@@ -115,16 +116,16 @@ GET /api/categories/places-cafes/verify → 27/27 일치 (기본 브랜드 1개�
 
 - 나머지 mention_rate 10행(AI 6곳 × 2브랜드 중 위 표 외)·lift 2행 등 포함 **34항목 전부 ✓, 불일치 0** — 모달·`screenshots/display_match_report.json`·`/api/.../verify`에서 직접 확인.
 
-## 5. Playwright 실화면 검증 — 39/39 통과 (Render 실배포 · 데스크톱 1440×900 + 모바일 390×844)
+## 5. Playwright 실화면 검증 — 64/64 통과 (Render 실배포 · 데스크톱 1440×900 + 모바일 390×844)
 
-**v2 21건 유지** + **v3 18건 추가**:
+**v4 핵심 검증 (3차 심사 지적 대응)**:
 
-- 홈: 히어로 대상 사용자 배지 `🎯 카페·외식·생활 브랜드 마케터를 위한`, 주간 갱신 배지 `🗓 매주 월요일 새 에디션마다 AI 추천 격차와 이번 주 실행 처방을 자동 갱신`, 주간 체크 카드 3단계(`AI 1순위 합의 변화 2건 확인`), 1:1 브랜드 쌍 카드 4개.
-- 카테고리: DOM 순서 `#section-simulator` → `#section-playbook` → `#section-consensus`, 우선 보강 AI 모델·출처 유형 카드 + 체크리스트 5개, 격차 표 2개.
-- 시뮬레이터 상호작용: 첫 항목 체크 → `완료 1/5` → **새로고침 후 체크 유지(localStorage)** → 초기화 `완료 0/5`; 브랜드 쌍 `이디야 vs 컴포즈커피`로 변경 시 `Naver AI Briefing`·`커뮤니티`로 갱신; `📋 공략 메모 복사` 클립보드 4,306자(제목·출처·체크리스트 포함).
-- 대조 검증 모달: 요약 `34 / 34 항목 일치 · 불일치 0건`, 5개 그룹·34행·`.v-match.no` 0개, `week_start`·`score`·`mentions/trials`·`lift` 원문 필드 노출, 닫기(hidden) 동작. 스크린샷 `screenshots/live_verify_modal.png`, `docs/screenshots/verify_modal.png`.
-- 모바일 390×844: 홈·카테고리(시뮬레이터 포함)·대조 모달 열림 상태·브랜드 진단 모두 `scrollWidth=390`, offenders 0, clipped 0, 콘솔 오류 0; 대조 모달 34행·불일치 0. 스크린샷 `docs/screenshots/mobile_home_top.png`, `mobile_category_simulator.png`, `mobile_verify_modal.png` 등.
-- 플레이북(브랜드 전환·마크다운/텍스트 복사·.md 다운로드 내용 일치) 및 v2 모바일 검증 모두 유지.
+- **정적 HTML 4건**: `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">` · 인라인 `<style>` 안 `@media (max-width: 680px)` + 그리드/버튼 규칙 · JS 실행 전 `<body>` 최상단 `<p id="service-oneliner">` 한 줄 설명(“경쟁사 대비 AI 추천 격차를 1:1로 분석” + “주간 AI 추천 공략 워크벤치”) · `<title>` 작품명 `GenRank 경쟁사 AI 공략 워크벤치 — Weekly Rival Action Workbench`.
+- **홈 첫 화면 워크벤치**: 서비스 한 줄 설명 표시 · 히어로 대상 사용자/주간 갱신 배지 · `details.open === false`·보이는 `table.data` 0개·`#home-highlights` 비노출(대시보드 인상 제거) · DOM 순서 `#wb-controls` → `#wb-step-prescription` → `#wb-step-execution` · 카테고리 2 · 브랜드/경쟁사 선택지 50개씩(기본 이디야 vs 컴포즈커피) · 빠른 시작 4개 · 우선 보강 모델 `Naver AI Briefing`·유형 `커뮤니티` · FAQ 문구 4종 · 체크리스트 5개·`완료 0/5` → 첫 항목 체크 `완료 1/5`·진행 바 `20%` → 새로고침 후 유지 → 초기화 `완료 0/5` · 브리프 복사 4,350자(`# GenRank 경쟁사 AI 공략 브리프 (Weekly Rival Action Workbench)…`)·토스트 · `.md` 다운로드 내용 동일 · 브랜드 쌍 변경(더벤티 vs 이디야 → `Naver AI Tab`) · 빠른 시작(버거킹 vs 맘스터치)으로 카테고리 전환.
+- **카테고리**: `#section-simulator` → `#section-playbook` → `#evidence-details` 순서 · details 닫힘 상태에서 `#section-consensus` 비노출 · summary 클릭 후 5개 진단 섹션 모두 표시 · 우선 보강 모델·유형·체크리스트 5·격차 표 2 · 체크리스트 저장/초기화 · 브랜드 쌍 변경 · 공략 메모 복사(4,350자) · 대조 모달 5개 그룹·34행·불일치 0.
+- **모바일 390×844**: 홈 워크벤치·카테고리·대조 모달·브랜드 모두 `scrollWidth=390`, offenders 0, clipped 0, 콘솔 오류 0 · 680px 미디어쿼리로 브랜드/경쟁사 선택 1열 스택 확인 · 체크리스트 헤더 줄바꿈 보정 · 표 좌우 스크롤 안내 표시.
+- **플레이북·브랜드 진단·모바일 검증 유지**: 브랜드 전환, 마크다운/텍스트 복사, `.md` 다운로드 내용 일치, 모바일 대조 모달 34행·불일치 0.
+- 스크린샷: `docs/screenshots/home_hero.png` · `home_simulator.png`(워크벤치) · `home_highlights.png`(접이식 근거 데이터) · `mobile_home_top.png` · `mobile_home_checklist.png` · `category_simulator_full.png` · `verify_modal.png` · `mobile_verify_modal.png`.
 
 ## 6. 화면 수치 ↔ API 원문 대조 스크립트 — 124/124 통과 (Render 실배포)
 
@@ -136,7 +137,7 @@ meta: {"base": "https://genrank-ai-bias-radar.onrender.com", "checked_at": "2026
 
 - v2 88건(홈 하이라이트·카테고리 레이더·플레이북 제목/근거/FAQ/마크다운 복사·다운로드·외식·브랜드·모바일) 유지
 - **v3 36건 추가**: 딥링크 `?brand=이디야&rival=컴포즈커피&sim=1` 브랜드 쌍·점수·우선 보강 모델/유형(이름 + `%p`)·체크리스트 5개 제목·근거·지표·맞춤 문구 4종·공략 메모 미리보기=API markdown·클립보드=API markdown, `/verify` API 34/34·5그룹·원문 필드 4종, 모달 요약·행 수=API checks·✓ 전부·✗ 0·그룹 5개·원문 필드/값 표시·닫기, 모바일 시뮬레이터 모델·체크리스트 5개·대조 모달 34행·오류 0.
-- 데모 서버 대상으로도 같은 스크립트 실행 → 118/119(유일한 실패는 “API /api/home 모드 live” — 데모 모드라 예상된 차이), 나머지 전부 통과.
+- v4에서도 같은 124개 항목 전부 통과(대조 스크립트는 접이식 details를 사용자처럼 summary 클릭으로 펼쳐 홈·카테고리 전 구간을 검증).
 
 ## 7. 429/503/stale 오류 UI 검증 — 16/16 통과
 
@@ -149,7 +150,7 @@ meta: {"base": "https://genrank-ai-bias-radar.onrender.com", "checked_at": "2026
 ## 8. 남은 한계·주의
 
 - lift는 4주 graph(브랜드 답변 인용) ÷ 1주 citations(카테고리 평균 인용)로 계산하는 근사치입니다. 대조 모달에서 원문 카운트와 공식을 함께 표시합니다.
-- 시뮬레이터 브랜드 선택 목록은 언급 지형 상위 15개 + 순위표 기준입니다.
+- 워크벤치·시뮬레이터 브랜드 선택 목록은 언급 지형 상위 15개 + 순위표 기준 50개입니다.
 - 오류 주입 검증은 가짜 v2 업스트림 기반이며 실제 GenRank.com에 429/503을 유발하지 않았습니다.
 - 모바일 검증은 Playwright `is_mobile` 에뮬레이션이며 실기기(iPhone) 개별 브라우저 차이는 남아 있습니다.
 - `GENRANK_API_KEY` 값은 코드·로그·캐시·응답·스크린샷 어디에도 노출되지 않았습니다(스모크·통합 테스트에서 `grk_` 문자열 부재 확인).

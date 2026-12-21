@@ -121,8 +121,9 @@ assert_json "405 JSON 오류" "d['ok'] is False and d['error']['code']=='METHOD_
 check "GET /api/unknown/path → 404" 404 "$BASE/api/unknown/path"
 
 check "GET / (index.html)" 200 "$BASE/"
-if grep -q "출처: GenRank.com" "$BODY" && grep -q 'src="/app.js"' "$BODY" && grep -q "viewport" "$BODY"; then
-  PASS=$((PASS+1)); echo "  ✓ index.html: 출처 표기 + 뷰포트 + 외부 스크립트"
+if grep -q "출처: GenRank.com" "$BODY" && grep -q 'src="/app.js"' "$BODY" && grep -q 'name="viewport" content="width=device-width, initial-scale=1.0' "$BODY" \
+   && grep -q '@media (max-width: 680px)' "$BODY" && grep -q '경쟁사 대비 AI 추천 격차를 1:1로 분석' "$BODY" && grep -q 'GenRank 경쟁사 AI 공략 워크벤치' "$BODY"; then
+  PASS=$((PASS+1)); echo "  ✓ index.html(v4): 출처 표기 + viewport(initial-scale=1.0) + 인라인 @media(max-width:680px) + 정적 서비스 한 줄 설명 + 작품명"
 else FAIL=$((FAIL+1)); echo "  ✗ index.html 내용 확인 실패"; fi
 
 check "GET /app.js" 200 "$BASE/app.js"

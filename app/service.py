@@ -115,7 +115,7 @@ class RadarService:
     def status(self) -> dict:
         return {
             "ok": True,
-            "app": "GenRank AI 편향·합의 레이더",
+            "app": "GenRank 경쟁사 AI 공략 워크벤치 (Weekly Rival Action Workbench)",
             "mode": self.config.mode,
             "demo": self.config.demo_mode,
             "language": self.config.language,
@@ -524,7 +524,7 @@ class RadarService:
         except Exception as exc:  # noqa: BLE001 - 플레이북 실패가 레이더 전체를 막지 않게
             result["playbook"] = {"available": False, "ok": False, "brands": [], "prescriptions": [],
                                   "snippets": [], "markdown": "", "note": f"실행 플레이북을 만들지 못했습니다: {exc}"}
-        # 3차 개선: 경쟁 브랜드 1:1 공략 시뮬레이터 기본값(1순위 vs 2순위)을 함께 싣는다.
+        # 경쟁사 1:1 공략 워크벤치 기본값(1순위 vs 2순위)을 함께 싣는다.
         try:
             result["versus"] = V.build_rival_simulator(result)
         except Exception as exc:  # noqa: BLE001 - 시뮬레이터 실패가 레이더 전체를 막지 않게
@@ -552,7 +552,7 @@ class RadarService:
 
     # ------------------------------------------------------------ versus
     def category_versus(self, key: str, brand: Optional[str] = None, rival: Optional[str] = None) -> dict:
-        """내 브랜드 vs 목표 경쟁 브랜드 1:1 공략 시뮬레이터."""
+        """내 브랜드 vs 목표 경쟁사 1:1 공략 워크벤치(처방·체크리스트·브리프) 데이터."""
         radar = self.category_radar(key)
         try:
             payload = V.build_rival_simulator(radar, brand, rival)

@@ -574,7 +574,7 @@ class VersusAndVerifyTests(unittest.TestCase):
         self.assertIn("1순위 탈환", v["checklist"][2]["title"])
         self.assertGreaterEqual(len(v["snippets"]), 4)
         self.assertIn("이디야 8위(87.3점)", v["snippets"][0]["answer"])
-        self.assertIn("# GenRank 1:1 공략 시뮬레이터 — 이디야 vs 컴포즈커피", v["markdown"])
+        self.assertIn("# GenRank 경쟁사 AI 공략 브리프 (Weekly Rival Action Workbench) — 이디야 vs 컴포즈커피", v["markdown"])
         self.assertIn("출처: GenRank.com", v["markdown"])
         self.assertIn("2026-52", v["markdown"])
 

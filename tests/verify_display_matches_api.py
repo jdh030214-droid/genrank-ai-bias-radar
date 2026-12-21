@@ -127,7 +127,11 @@ def main() -> int:
 
         # ------------------------------------------------------------ 홈
         page.goto(base + "/", wait_until="networkidle", timeout=120000)
-        page.wait_for_selector("#home-highlights .hl-card", timeout=90000)
+        page.wait_for_selector("#wb-checklist .sim-item", timeout=90000)
+        page.wait_for_timeout(400)
+        # v4: 홈 첫 화면은 1:1 공략 워크벤치, 근거 데이터(순위·하이라이트)는 접이식 details 안에 있다 → 펼쳐서 대조
+        page.locator("#evidence-details > summary").click()
+        page.wait_for_selector("#home-highlights .hl-card", state="visible", timeout=90000)
         page.wait_for_timeout(400)
         dom = page.locator("body").inner_text()
         wk = home["week"]
@@ -161,6 +165,9 @@ def main() -> int:
         errors.clear()
         page.goto(base + "/#/category/places-cafes", wait_until="networkidle", timeout=120000)
         page.wait_for_selector("#section-playbook .pb-card", timeout=90000)
+        # v4: 5종 진단 표는 접이식 '근거 데이터·API 원문 대조 보기' 안에 있다 → 펼쳐서 대조
+        page.locator("#evidence-details > summary").click()
+        page.wait_for_selector("#section-consensus", state="visible", timeout=30000)
         page.wait_for_timeout(500)
         dom = page.locator("body").inner_text()
         ed = cafe["edition"]
@@ -313,6 +320,8 @@ def main() -> int:
         # 외식 카테고리도 대조
         page.goto(base + "/#/category/services-restaurant-brands", wait_until="networkidle", timeout=120000)
         page.wait_for_selector("#section-playbook .pb-card", timeout=90000)
+        page.locator("#evidence-details > summary").click()
+        page.wait_for_selector("#section-consensus", state="visible", timeout=30000)
         page.wait_for_timeout(400)
         dom_r = page.locator("body").inner_text()
         ck.text_has("외식: 합의 헤드라인", dom_r, rest["focus_question"]["consensus"]["headline"])
@@ -343,7 +352,10 @@ def main() -> int:
         mp.on("console", lambda m: merrors.append(m.text) if m.type == "error" else None)
         mp.on("pageerror", lambda e: merrors.append(str(e)))
         mp.goto(base + "/", wait_until="networkidle", timeout=120000)
-        mp.wait_for_selector("#home-highlights .hl-card", timeout=90000)
+        mp.wait_for_selector("#wb-checklist .sim-item", timeout=90000)
+        mp.wait_for_timeout(300)
+        mp.locator("#evidence-details > summary").click()
+        mp.wait_for_selector("#home-highlights .hl-card", state="visible", timeout=90000)
         mp.wait_for_timeout(300)
         mdom = mp.locator("body").inner_text()
         ck.text_has("모바일 홈: 측정 주차", mdom, wk["week_label"])
@@ -351,6 +363,8 @@ def main() -> int:
             ck.text_has(f"모바일 홈: 하이라이트 '{item['brand']['name']}'", mdom, item["brand"]["name"])
         mp.goto(base + "/#/category/places-cafes", wait_until="networkidle", timeout=120000)
         mp.wait_for_selector("#section-playbook .pb-card", timeout=90000)
+        mp.locator("#evidence-details > summary").click()
+        mp.wait_for_selector("#section-consensus", state="visible", timeout=30000)
         mp.wait_for_timeout(300)
         mdom = mp.locator("body").inner_text()
         ck.text_has("모바일 카테고리: 합의 판정", mdom, fq["verdict"])

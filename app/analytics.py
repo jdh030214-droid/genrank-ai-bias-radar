@@ -1201,7 +1201,7 @@ def build_action_playbook(radar: dict, brand_ref: Optional[str] = None) -> dict:
     md.append("")
     md.append(f"- 측정 주차: **{week_label}** ({week_start} 에디션) · 방법론 v{methodology or '—'}")
     md.append(f"- 데이터: {attribution} · GenRank.com API v2 ({mode_label})")
-    md.append("- 작성: AI 편향·합의 레이더가 GenRank.com 공개 카운트로 자동 생성한 자체 분석 리포트(GenRank.com 공식 문서 아님)")
+    md.append("- 작성: GenRank 경쟁사 AI 공략 워크벤치가 GenRank.com 공개 카운트로 자동 생성한 자체 분석 리포트(GenRank.com 공식 문서 아님)")
     md.append("")
     md.append("## 1. 진단 요약")
     md.append(f"- 카테고리 순위: {cat_name} {rank_score_txt} · 1주 변화 {_delta_badge_text(delta_1w, '') if isinstance(delta_1w, (int, float)) else '—'}")

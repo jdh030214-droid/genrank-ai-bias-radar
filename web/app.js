@@ -1,4 +1,4 @@
-/* GenRank AI 편향·합의 레이더 — 프론트엔드 (해시 라우팅, 외부 라이브러리 없음) */
+/* GenRank 경쟁사 AI 공략 워크벤치 (Weekly Rival Action Workbench) — 프론트엔드 (해시 라우팅, 외부 라이브러리 없음) */
 (function () {
   "use strict";
 
@@ -172,7 +172,7 @@
 
   /* ----------------------------------------------------------------- home */
   function renderHome(seq) {
-    document.title = "GenRank AI 편향·합의 레이더";
+    document.title = "GenRank 경쟁사 AI 공략 워크벤치 — Weekly Rival Action Workbench";
     view.innerHTML = '<div class="loading-note"><span class="spinner" aria-hidden="true"></span>GenRank.com 데이터를 불러오는 중입니다…</div>' +
       '<div class="stack"><div class="skeleton" style="min-height:240px"></div><div class="skeleton" style="min-height:160px"></div></div>';
     var statusPromise = state.status ? Promise.resolve(state.status) : fetchJSON("/api/status");
@@ -194,37 +194,33 @@
     var panel = home.panel || [];
     var catList = samples.categories || [];
     var cat0 = catList[0] || { key: "places-cafes", name_ko: "카페 및 베이커리" };
-    var cat1 = catList[1] || { key: "services-restaurant-brands", name_ko: "외식 프랜차이즈" };
-    var hero = '<section class="hero">' +
-      '<div class="hero-eyebrow">GenRank.com API v2 · 카페·외식·생활 브랜드 마케터를 위한 AI 추천 격차 진단</div>' +
+    var hw = home.week || {};
+    var hero = '<section class="hero workbench-hero" id="workbench-hero">' +
+      '<div class="hero-eyebrow">Weekly Rival Action Workbench · GenRank.com API v2 · 측정 주차 ' + esc(hw.week_label || "—") + ' (' + esc(hw.week_start || "") + ' 에디션)</div>' +
       '<div class="hero-badges">' +
-      '<span class="hero-badge hero-badge-persona">🎯 카페·외식·생활 브랜드 마케터를 위한</span>' +
-      '<span class="hero-badge hero-badge-weekly">🗓 매주 월요일 새 에디션마다 AI 추천 격차와 이번 주 실행 처방을 자동 갱신</span>' +
+      '<span class="hero-badge hero-badge-persona">🎯 카페·외식 브랜드 마케터를 위한</span>' +
+      '<span class="hero-badge hero-badge-weekly">🗓 매주 월요일 새 에디션마다 이번 주 공략 처방·체크리스트 자동 갱신</span>' +
       '</div>' +
-      "<h1>AI 6곳은 같은 1등을 고를까?<br>격차는 어디서 오고, 이번 주 무엇을 할까?</h1>" +
-      '<p class="hero-lead">새 메뉴·캠페인을 내기 전에 <strong>카페·외식·생활 브랜드 마케터</strong>가 5분 만에 여는 화면입니다. ' +
-      "내 브랜드와 목표 경쟁 브랜드를 고르면 <strong>어느 AI 모델과 어떤 인용 출처 유형을 먼저 보강해야 격차가 줄어드는지</strong> " +
-      "우선순위 실행 체크리스트와 맞춤 문구를 바로 만들어 드립니다. 매주 월요일 새 에디션이 완료되면 AI 추천 격차와 이번 주 실행 처방이 자동으로 바뀝니다.</p>" +
+      "<h1>경쟁사보다 AI 추천에서 밀린 이유를,<br>이번 주 실행 체크리스트로 바꿉니다.</h1>" +
+      '<p class="hero-lead">카페·외식 브랜드 마케터를 위해 <strong>경쟁사 대비 AI 추천 격차를 1:1로 분석</strong>하고, 이번 주 바로 실행할 <strong>5단계 공략 체크리스트</strong>와 <strong>AI별 타깃 FAQ·비교 문구</strong>, 팀 공유용 <strong>마크다운 브리프</strong>를 만들어 주는 주간 AI 추천 공략 워크벤치입니다.</p>' +
       '<div class="hero-cta">' +
-      '<a class="btn btn-light" id="hero-sim-cta" href="' + simDeepLink(cat0.key, "이디야", "컴포즈커피") + '">⚔ 1:1 공략 시뮬레이터 시작 — 이디야 vs 컴포즈커피</a>' +
-      '<a class="btn hero-btn-ghost" href="' + simDeepLink(cat1.key, "버거킹", "맘스터치") + '">버거킹 vs 맘스터치</a>' +
+      '<button type="button" class="btn btn-light" id="hero-sim-cta" data-target="workbench">⚔ 지금 내 브랜드 vs 경쟁사 1:1 공략 시작</button>' +
+      '<a class="btn hero-btn-ghost" href="#/category/' + safeId(cat0.key) + '">📊 ' + esc(cat0.name_ko) + ' 전체 레이더·근거 데이터</a>' +
       '</div>' +
-      renderWeeklyCheckCard(home) +
-      '<form class="search-form" id="search-form" role="search">' +
-      '<label class="skip-link" for="search-input">브랜드 또는 카테고리 검색</label>' +
-      '<input class="search-input" id="search-input" name="q" type="search" autocomplete="off" placeholder="브랜드 또는 카테고리 검색 (예: 맘스터치, 컴포즈커피, 카페)" aria-label="브랜드 또는 카테고리 검색">' +
-      '<button class="btn btn-light" type="submit">레이더 열기</button>' +
-      "</form>" +
-      '<div id="search-results" class="search-results"></div>' +
-      '<div class="hero-samples"><span class="label">원클릭 체험</span>' +
-      (samples.categories || []).map(function (c) {
-        return '<a class="chip" href="#/category/' + safeId(c.key) + '">📊 ' + esc(c.name_ko) + " 레이더</a>";
-      }).join("") +
-      (samples.brands || []).slice(0, 4).map(function (b) {
-        return '<a class="chip" href="#/brand/' + safeId(b.id) + '">🔎 ' + esc(b.name) + " 진단</a>";
-      }).join("") +
-      '<button type="button" class="chip" id="hero-verify-btn">🔍 API v2 실데이터 대조 검증</button>' +
-      "</div></section>";
+      '</section>';
+
+    var workbench = '<section class="section card workbench" id="workbench" aria-label="GenRank 경쟁사 AI 공략 워크벤치">' +
+      '<div class="section-head"><span class="section-num sim-num">1:1</span><h2 class="section-title">GenRank 경쟁사 AI 공략 워크벤치 — 선택 → 처방 → 실행</h2><span class="badge badge-teal">첫 화면 핵심 워크플로우</span></div>' +
+      '<p class="section-desc" style="margin-left:0">순위표가 아니라 <strong>실행 워크벤치</strong>입니다. <strong>① 내 브랜드 vs 경쟁사</strong>를 고르면 <strong>② 이번 주 공략 처방 &amp; AI별 타깃 FAQ·비교 문구</strong>가 즉시 생성되고, <strong>③ 5단계 실행 체크리스트(완료율·진행 바)</strong>와 <strong>팀 공유용 마크다운 브리프</strong>를 복사·저장할 수 있습니다.</p>' +
+      '<div class="wb-controls" id="wb-controls">' +
+      '<div class="wb-control"><label class="control-label" for="wb-category">카테고리</label><select class="select" id="wb-category" aria-label="카테고리 선택"></select></div>' +
+      '<div class="wb-control"><label class="control-label" for="wb-brand">① 내 브랜드</label><select class="select" id="wb-brand" aria-label="내 브랜드 선택"></select></div>' +
+      '<button type="button" class="btn btn-sm btn-ghost wb-swap" id="wb-swap" aria-label="내 브랜드와 경쟁사 자리 바꾸기">⇄ 자리 바꾸기</button>' +
+      '<div class="wb-control"><label class="control-label" for="wb-rival">① 목표 경쟁사</label><select class="select" id="wb-rival" aria-label="목표 경쟁사 선택"></select></div>' +
+      '<span class="hint" id="wb-status" role="status"></span></div>' +
+      '<div class="wb-quick" id="wb-quick"></div>' +
+      '<div id="wb-body"><div class="loading-note"><span class="spinner" aria-hidden="true"></span>이번 주 1:1 공략 처방을 계산하는 중입니다…</div></div>' +
+      '</section>';
 
     var statCards = '<div class="grid-4 mt-16">' +
       '<div class="stat"><span class="stat-label">측정 주차</span><span class="stat-value">' + esc((home.week && home.week.week_label) || "—") +
@@ -237,7 +233,7 @@
       '</span><p class="stat-text">' + (home.demo ? "공개 자료 기반 데모 수치" : "API로 카테고리별 질문을 진단합니다") + "</p></div>" +
       "</div>";
 
-    var sampleCards = '<section class="section mt-16"><div class="section-head"><h2 class="section-title">바로 체험해 보기</h2></div>' +
+    var sampleCards = '<section class="section mt-16"><div class="section-head"><h2 class="section-title">카테고리별 AI 추천 순위 스냅샷</h2></div>' +
       '<p class="section-desc">' + (home.demo ? "2026-51주 GenRank.com 공개 데이터로" : esc(((home.week && home.week.week_label) || "최신") + "주 실시간 GenRank.com API v2 데이터로")) + " AI 6곳의 답변 차이와 인용 출처를 먼저 열어 볼 수 있습니다.</p>" +
       '<div class="sample-cards">' +
       (samples.categories || []).map(function (c) {
@@ -254,7 +250,7 @@
       }).join("") +
       "</div></section>";
 
-    var howCards = '<section class="section mt-16"><div class="section-head"><h2 class="section-title">이 서비스로 알 수 있는 것</h2></div>' +
+    var howCards = '<section class="section mt-16"><div class="section-head"><h2 class="section-title">워크벤치가 쓰는 5종 진단 데이터</h2></div>' +
       '<div class="steps mt-12">' +
       (home.how || []).map(function (h) {
         return '<div class="step"><div class="step-num">' + esc(h.step) + '</div><h3 class="step-title">' + esc(h.title) + '</h3><p class="step-text">' + esc(h.text) + "</p></div>";
@@ -262,19 +258,43 @@
       "</div></section>";
 
     var note = '<div class="alert alert-info mt-16"><div><strong>읽는 법:</strong> GenRank.com 순위는 품질·판매 순위가 아니라 AI 서비스 6곳이 같은 질문에 답하며 브랜드를 <strong>언급한 결과</strong>입니다. ' +
-      "합의도·편향·모멘텀·출처 쏠림(lift) 지표는 GenRank.com이 공개한 카운트로 이 서비스가 자체 계산한 값이며 계산식은 각 섹션에 적어 두었습니다. " +
+      "합의도·편향·모멘텀·출처 쏠림(lift)·1:1 격차·우선순위 처방은 GenRank.com이 공개한 카운트로 이 서비스가 자체 계산한 값이며 계산식은 각 섹션에 적어 두었습니다. " +
       "데이터 출처: <strong>GenRank.com</strong></div></div>";
 
     var hlHtml = renderHomeHighlights(home);
-    var matchupsHtml = renderHomeMatchups(home);
-    view.innerHTML = hero + statCards + hlHtml + matchupsHtml + sampleCards + howCards + note;
+
+    // v4: 순위표·진단은 접이식 '근거 데이터' 안으로 내리고, 첫 화면은 1:1 공략 워크플로우가 주인공이다.
+    var evidence = '<details class="evidence-details" id="evidence-details">' +
+      '<summary>근거 데이터·API 원문 대조 보기 <span class="evidence-summary-sub">측정 주차·이번 주 순위 변화·AI 합의·카테고리 스냅샷·API v2 대조 검증</span></summary>' +
+      '<div class="evidence-body">' +
+      statCards + hlHtml +
+      '<div class="pb-report-bar mt-12"><div><strong>API v2 실데이터 대조 검증</strong><span class="hint"> 화면 수치와 GenRank API v2 원문 필드(edition · score · mention_rate · lift · consensus)를 지금 화면에서 바로 대조합니다.</span></div>' +
+      '<button type="button" class="btn btn-sm" id="home-verify-btn">🔍 대조 검증 패널 열기</button></div>' +
+      '<form class="search-form mt-12" id="search-form" role="search">' +
+      '<label class="skip-link" for="search-input">브랜드 또는 카테고리 검색</label>' +
+      '<input class="search-input" id="search-input" name="q" type="search" autocomplete="off" placeholder="브랜드 또는 카테고리 검색 (예: 맘스터치, 컴포즈커피, 카페)" aria-label="브랜드 또는 카테고리 검색">' +
+      '<button class="btn btn-sm" type="submit">검색</button>' +
+      '</form>' +
+      '<div id="search-results" class="search-results"></div>' +
+      sampleCards + howCards + note +
+      '</div></details>';
+
+    view.innerHTML = hero + workbench + evidence;
     updateHeroMode(home);
+    initHomeWorkbench(home);
 
+    var heroCta = document.getElementById("hero-sim-cta");
+    if (heroCta) heroCta.addEventListener("click", function () {
+      var wb = document.getElementById("workbench");
+      if (wb && wb.scrollIntoView) wb.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     var heroVerify = document.getElementById("hero-verify-btn");
-    if (heroVerify) heroVerify.addEventListener("click", function () { openVerifyModal({ categoryKey: cat0.key }); });
+    if (heroVerify) heroVerify.addEventListener("click", function () { openVerifyModal({ categoryKey: state.sim && state.sim.category ? state.sim.category.key : cat0.key }); });
     var homeVerify = document.getElementById("home-verify-btn");
-    if (homeVerify) homeVerify.addEventListener("click", function () { openVerifyModal({ categoryKey: cat0.key }); });
-
+    if (homeVerify) homeVerify.addEventListener("click", function () {
+      var cur = state.homeWorkbench || {};
+      openVerifyModal({ categoryKey: (cur.category && cur.category.key) || cat0.key, brand: (cur.brand && cur.brand.name) || "", rival: (cur.rival && cur.rival.name) || "" });
+    });
 
     var form = document.getElementById("search-form");
     if (form) {
@@ -284,6 +304,279 @@
         doSearch(input ? input.value : "");
       });
     }
+  }
+
+  /* ------------------------------------------------- v4: 홈 경쟁사 AI 공략 워크벤치 */
+  var WB_QUICK_PAIRS = [
+    { key: "places-cafes", a: "이디야", b: "컴포즈커피", desc: "카페 8위 도전자 vs 1위" },
+    { key: "services-restaurant-brands", a: "버거킹", b: "맘스터치", desc: "외식 3위 vs 1위 — 1순위 탈환" },
+    { key: "places-cafes", a: "더벤티", b: "컴포즈커피", desc: "저가 커피 — 커뮤니티 출처 공략" },
+    { key: "services-restaurant-brands", a: "교촌치킨", b: "BBQ", desc: "치킨 1순위 경합" }
+  ];
+
+  function wbDefaultPair(key) {
+    if (key === "places-cafes") return { brand: "이디야", rival: "컴포즈커피" };
+    if (key === "services-restaurant-brands") return { brand: "버거킹", rival: "맘스터치" };
+    return { brand: null, rival: null };
+  }
+
+  function fillBrandSelect(sel, brands, selectedId) {
+    if (!sel) return;
+    sel.innerHTML = (brands || []).map(function (b) {
+      var selAttr = String(b.id) === String(selectedId) ? " selected" : "";
+      return '<option value="' + esc(b.id) + '"' + selAttr + ">" + esc(b.name) + (b.rank ? " (" + b.rank + "위)" : "") + "</option>";
+    }).join("");
+  }
+
+  function initHomeWorkbench(home) {
+    var cats = (home.samples && home.samples.categories) || [];
+    if (!cats.length) cats = [{ key: "places-cafes", name_ko: "카페 및 베이커리" }, { key: "services-restaurant-brands", name_ko: "외식 프랜차이즈" }];
+    var selCat = document.getElementById("wb-category");
+    var selBrand = document.getElementById("wb-brand");
+    var selRival = document.getElementById("wb-rival");
+    var statusEl = document.getElementById("wb-status");
+    var bodyEl = document.getElementById("wb-body");
+    if (!selCat || !selBrand || !selRival || !bodyEl) return;
+    selCat.innerHTML = cats.map(function (c) { return '<option value="' + esc(c.key) + '">' + esc(c.name_ko) + "</option>"; }).join("");
+
+    var quick = document.getElementById("wb-quick");
+    if (quick) {
+      quick.innerHTML = '<span class="label">빠른 시작 — 브랜드 쌍</span>' + WB_QUICK_PAIRS.map(function (m, i) {
+        return '<button type="button" class="chip wb-quick-btn" data-idx="' + i + '" title="' + esc(m.desc) + '">⚔ ' + esc(m.a) + " vs " + esc(m.b) + "</button>";
+      }).join("");
+      Array.prototype.slice.call(quick.querySelectorAll(".wb-quick-btn")).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var m = WB_QUICK_PAIRS[Number(btn.getAttribute("data-idx"))];
+          selCat.value = m.key;
+          loadWorkbench(m.key, m.a, m.b, true);
+        });
+      });
+    }
+
+    var loadWorkbench = function (catKey, brandRef, rivalRef, announce) {
+      if (statusEl) statusEl.textContent = "1:1 격차와 이번 주 처방을 계산하는 중입니다…";
+      var url = "/api/categories/" + encodeURIComponent(catKey) + "/versus";
+      var qs = [];
+      if (brandRef) qs.push("brand=" + encodeURIComponent(brandRef));
+      if (rivalRef) qs.push("rival=" + encodeURIComponent(rivalRef));
+      if (qs.length) url += "?" + qs.join("&");
+      return fetchJSON(url, 45000).then(function (v) {
+        if (statusEl) statusEl.textContent = "";
+        if (!v || v.available === false) {
+          bodyEl.innerHTML = '<div class="empty-note">' + esc((v && v.note) || "이 브랜드 쌍의 공략 처방을 만들 수 없습니다.") + "</div>";
+          return;
+        }
+        var prev = state.homeWorkbench;
+        if (String(catKey) !== String(selCat.value)) return;
+        state.sim = v;
+        state.homeWorkbench = v;
+        fillBrandSelect(selBrand, v.brands || [], v.brand && v.brand.id);
+        fillBrandSelect(selRival, v.brands || [], v.rival && v.rival.id);
+        if (!(announce && prev && prev.brand && prev.brand.id === v.brand.id && prev.rival && prev.rival.id === v.rival.id)) {
+          bodyEl.innerHTML = renderWorkbenchBody(v);
+          bindWorkbenchBodyEvents(v);
+        }
+        if (announce) toast(v.brand.name + " vs " + v.rival.name + " 공략 처방을 갱신했습니다");
+      }).catch(function (err) {
+        if (statusEl) statusEl.textContent = "";
+        bodyEl.innerHTML = '<div class="alert alert-red" role="alert"><div>' + esc(err.message || "공략 처방을 불러오지 못했습니다.") +
+          ' <button type="button" class="btn btn-sm" id="wb-retry">다시 시도</button></div></div>';
+        var rb = document.getElementById("wb-retry");
+        if (rb) rb.addEventListener("click", function () { loadWorkbench(selCat.value, selBrand.value, selRival.value, false); });
+      });
+    };
+    state.loadHomeWorkbench = loadWorkbench;
+
+    selCat.addEventListener("change", function () {
+      var p = wbDefaultPair(selCat.value);
+      loadWorkbench(selCat.value, p.brand, p.rival, true);
+    });
+    var onSelectChange = function () {
+      if (selBrand.value && selBrand.value === selRival.value) {
+        toast("내 브랜드와 경쟁사는 달라야 합니다");
+        if (state.homeWorkbench && state.homeWorkbench.brand) selBrand.value = state.homeWorkbench.brand.id;
+        if (state.homeWorkbench && state.homeWorkbench.rival) selRival.value = state.homeWorkbench.rival.id;
+        return;
+      }
+      loadWorkbench(selCat.value, selBrand.value, selRival.value, true);
+    };
+    selBrand.addEventListener("change", onSelectChange);
+    selRival.addEventListener("change", onSelectChange);
+    var swap = document.getElementById("wb-swap");
+    if (swap) swap.addEventListener("click", function () {
+      var a = selBrand.value, b = selRival.value;
+      if (!a || !b) return;
+      loadWorkbench(selCat.value, b, a, true);
+    });
+
+    var firstCat = cats[0].key;
+    var firstPair = wbDefaultPair(firstCat);
+    selCat.value = firstCat;
+    loadWorkbench(firstCat, firstPair.brand, firstPair.rival, false);
+  }
+
+  function priorityCardsHtml(v, prefix) {
+    var b = v.brand || {}, r = v.rival || {};
+    var pm = v.priority_model, pt = v.priority_type;
+    var html = '<div class="sim-prio-grid mt-12">';
+    if (pm) {
+      var maxM = Math.max(pm.my_rate || 0, pm.rival_rate || 0, 0.01);
+      html += '<div class="sim-prio" id="' + prefix + '-prio-model"><span class="sim-prio-label">우선 보강 AI 모델</span><strong class="sim-prio-value">' + esc(pm.name) + '</strong>' +
+        '<span class="sim-prio-gap ' + esc(pm.status) + '">' + esc(b.name) + ' ' + pct(pm.my_rate, 1) + ' vs ' + esc(r.name) + ' ' + pct(pm.rival_rate, 1) + ' · ' + (pm.gap_pp >= 0 ? '+' : '') + esc(pm.gap_pp) + '%p (' + (pm.status === "behind" ? "뒤짐 → 보강" : (pm.status === "ahead" ? "앞섬 → 방어" : "동률")) + ')</span>' +
+        '<div class="sim-bars">' + simBarRow(b.name, pm.my_rate, maxM, "") + simBarRow(r.name, pm.rival_rate, maxM, "rival") + '</div>' +
+        (pm.channels && pm.channels.length ? '<div class="type-bars">' + pm.channels.map(function (c) { return '<span class="type-chip">' + esc(c) + '</span>'; }).join("") + '</div>' : '') +
+        '<p class="hint">' + esc(pm.name) + ' 가중치 ' + esc(pm.weight) + '% · 핵심 질문 인용 출처를 우선 공략 채널로 제안합니다.</p></div>';
+    }
+    if (pt) {
+      var maxT = Math.max(pt.my_share || 0, pt.rival_share || 0, pt.category_share || 0, 0.01);
+      html += '<div class="sim-prio" id="' + prefix + '-prio-type"><span class="sim-prio-label">우선 보강 인용 출처 유형</span><strong class="sim-prio-value">' + esc(pt.label) + '</strong>' +
+        '<span class="sim-prio-gap ' + esc(pt.status === "behind" ? "behind" : (pt.gap_pp > 0 ? "ahead" : "")) + '">' + esc(b.name) + ' ' + pct(pt.my_share, 1) + ' vs ' + esc(r.name) + ' ' + pct(pt.rival_share, 1) + ' · 카테고리 평균 ' + pct(pt.category_share, 1) + ' (' + (pt.gap_pp >= 0 ? '+' : '') + esc(pt.gap_pp) + '%p)</span>' +
+        '<div class="sim-bars">' + simBarRow(b.name, pt.my_share, maxT, "") + simBarRow(r.name, pt.rival_share, maxT, "rival") + simBarRow("카테고리", pt.category_share, maxT, "") + '</div>' +
+        (pt.channels && pt.channels.length ? '<div class="type-bars">' + pt.channels.map(function (c) { return '<span class="type-chip">' + esc(c) + '</span>'; }).join("") + '</div>' : '') +
+        '<p class="hint">부족분 = 경쟁 브랜드 대비 + 0.5×카테고리 평균 대비 부족분이 가장 큰 유형입니다.</p></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function gapTablesHtml(v) {
+    var b = v.brand || {}, r = v.rival || {}, pm = v.priority_model, pt = v.priority_type;
+    var html = '<h3 class="card-title mt-16" style="font-size:15px">AI 모델별 언급률 격차 — 어느 모델부터 보강하나</h3>' +
+      '<p class="card-sub">최근 4주 모델별 답변에서 브랜드가 언급된 비율입니다. 격차 = 내 브랜드 − 경쟁 브랜드(%p). 음수(뒤짐)가 큰 모델부터 처방에 배치했습니다.</p>' +
+      '<div class="table-wrap mt-8"><table class="data"><thead><tr><th>AI 모델</th><th class="num">가중치</th><th class="num">' + esc(b.name) + '</th><th class="num">' + esc(r.name) + '</th><th class="num">격차</th><th>판정</th></tr></thead><tbody>' +
+      (v.model_gaps || []).map(function (g) {
+        var focus = pm && g.model_id === pm.model_id;
+        var mark = g.status === "behind" ? '<span class="badge badge-down">보강</span>' : (g.status === "ahead" ? '<span class="badge badge-up">앞섬</span>' : '<span class="badge badge-flat">동률</span>');
+        return '<tr class="' + (focus ? "is-focus" : "") + '"><td class="name">' + esc(g.name) + (focus ? ' <span class="badge badge-accent">1순위</span>' : "") + '</td><td class="num">' + esc(g.weight) + '%</td>' +
+          '<td class="num">' + pct(g.my_rate, 1) + ' <span class="muted small">(' + num(g.my_mentions, 0) + '/' + num(g.my_trials, 0) + ')</span></td>' +
+          '<td class="num">' + pct(g.rival_rate, 1) + ' <span class="muted small">(' + num(g.rival_mentions, 0) + '/' + num(g.rival_trials, 0) + ')</span></td>' +
+          '<td class="num">' + simGapBadge(g.gap_pp) + '</td><td>' + mark + '</td></tr>';
+      }).join("") + '</tbody></table></div><p class="hint table-hint">← 좌우로 밀어서 표 전체를 볼 수 있습니다.</p>';
+
+    html += '<h3 class="card-title mt-16" style="font-size:15px">인용 출처 유형별 격차 — 어떤 출처 유형부터 보강하나</h3>' +
+      '<p class="card-sub">브랜드를 언급한 답변이 인용한 출처를 유형별로 묶은 비중입니다(최근 4주). 카테고리 평균과도 비교합니다.</p>' +
+      '<div class="table-wrap mt-8"><table class="data"><thead><tr><th>출처 유형</th><th class="num">' + esc(b.name) + '</th><th class="num">' + esc(r.name) + '</th><th class="num">카테고리 평균</th><th class="num">격차(나−경쟁)</th><th>판정</th></tr></thead><tbody>' +
+      (v.source_types || []).map(function (t) {
+        var focus = pt && t.type === pt.type;
+        var mark = t.status === "behind" ? '<span class="badge badge-down">보강</span>' : (t.status === "ahead" ? '<span class="badge badge-up">앞섬</span>' : '<span class="badge badge-flat">동률</span>');
+        return '<tr class="' + (focus ? "is-focus" : "") + '"><td class="name">' + esc(t.label) + (focus ? ' <span class="badge badge-accent">1순위</span>' : "") + '</td>' +
+          '<td class="num">' + pct(t.my_share, 1) + '</td><td class="num">' + pct(t.rival_share, 1) + '</td><td class="num">' + pct(t.category_share, 1) + '</td>' +
+          '<td class="num">' + simGapBadge(t.gap_pp) + '</td><td>' + mark + '</td></tr>';
+      }).join("") + '</tbody></table></div><p class="hint table-hint">← 좌우로 밀어서 표 전체를 볼 수 있습니다.</p>';
+    return html;
+  }
+
+  function checklistItemsHtml(v, checkClass) {
+    return (v.checklist || []).map(function (p) {
+      return '<li class="sim-item" data-item-id="' + esc(p.id) + '"><label class="sim-item-head"><input type="checkbox" class="' + checkClass + '" data-item-id="' + esc(p.id) + '" aria-label="' + esc(p.kind_label + ' ' + p.title) + '">' +
+        '<span class="sim-item-num">' + esc(p.priority) + '</span><span class="sim-item-title">' + esc(p.title) + '</span><span class="badge badge-accent">' + esc(p.kind_label) + '</span></label>' +
+        '<div class="sim-item-body"><ul>' + (p.evidence || []).map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + '</ul>' +
+        '<div class="sim-action"><span class="control-label">이번 주 실행</span>' + esc(p.action) + '</div>' +
+        (p.channels && p.channels.length ? '<div class="type-bars">' + p.channels.map(function (c) { return '<span class="type-chip">' + esc(c) + '</span>'; }).join("") + '</div>' : '') +
+        '<p class="sim-metric"><strong>확인 지표</strong> ' + esc(p.metric) + '</p></div></li>';
+    }).join("");
+  }
+
+  function snippetCardsHtml(v, copyClass) {
+    return (v.snippets || []).map(function (s) {
+      return '<article class="snippet-card"><div class="snippet-head"><span class="badge badge-accent">' + esc(s.label) + '</span><button type="button" class="btn btn-sm btn-ghost ' + copyClass + '" data-snippet="' + esc(s.id) + '">복사</button></div>' +
+        '<div class="snippet-q">Q. ' + esc(s.question) + '</div><div class="snippet-a">A. ' + esc(s.answer) + '</div>' +
+        '<p class="hint">게시 추천 위치: ' + esc(s.where || "") + ' · ' + esc(s.note || "") + '</p></article>';
+    }).join("");
+  }
+
+  function renderWorkbenchBody(v) {
+    if (!v || v.available === false) return '<div class="empty-note">' + esc((v && v.note) || "이 브랜드 쌍의 공략 처방을 만들 수 없습니다.") + "</div>";
+    var b = v.brand || {}, r = v.rival || {}, h = v.head_to_head || {}, q = h.question || {}, ed = v.edition || {}, cat = v.category || {};
+    var html = "";
+    if (v.partial && v.partial.length) html += partialAlerts(v.partial);
+    html += '<div class="wb-h2h mt-12" id="wb-h2h">' +
+      '<div class="sim-stat me"><span class="sim-stat-label">① 내 브랜드</span><span class="sim-stat-value">' + esc(b.name) + '</span><p class="sim-stat-text">' + esc(b.rank) + '위 · ' + num(b.score, 1) + '점 · 4주 언급 ' + num(b.total_mentions, 0) + '회 · 1순위 AI ' + num(b.first_pick_count, 0) + '곳</p></div>' +
+      '<span class="wb-vs">VS</span>' +
+      '<div class="sim-stat rival"><span class="sim-stat-label">① 목표 경쟁사</span><span class="sim-stat-value">' + esc(r.name) + '</span><p class="sim-stat-text">' + esc(r.rank) + '위 · ' + num(r.score, 1) + '점 · 4주 언급 ' + num(r.total_mentions, 0) + '회 · 1순위 AI ' + num(r.first_pick_count, 0) + '곳</p></div>' +
+      '</div>' +
+      '<p class="hint wb-h2h-line">‘' + esc(q.text || "") + '’ · ' + esc(q.verdict || "—") + ' ' + pct(q.agree_weight_share) + ' · 1순위 합의 ' + esc(q.consensus_pick || "—") + ' · 1순위 AI 나 ' + num(b.first_pick_count, 0) + '곳 vs 경쟁 ' + num(r.first_pick_count, 0) + '곳</p>';
+
+    // ② 이번 주 공략 처방 & AI별 타깃 FAQ·비교 문구 즉시 생성
+    html += '<div class="wb-step" id="wb-step-prescription"><div class="section-head"><span class="section-num sim-num">②</span><h3 class="section-title" style="font-size:17px">이번 주 공략 처방 &amp; AI별 타깃 FAQ·비교 문구</h3><span class="badge badge-teal">즉시 생성</span></div>' +
+      '<p class="section-desc" style="margin-left:0">경쟁사와의 AI 모델별·출처 유형별 격차에서 <strong>이번 주 가장 먼저 보강할 1순위</strong>를 골랐습니다. 아래 문구는 GenRank.com 측정값만으로 만든 초안이니 대표 메뉴·가격·지점 같은 사실 정보만 실제 값으로 채워 게시하세요.</p>' +
+      priorityCardsHtml(v, "wb") +
+      '<div class="pb-report-bar mt-16"><div><strong>AI별 타깃 FAQ · 비교 문구 4종</strong><span class="hint"> 복사해 홈페이지 FAQ·네이버 스마트플레이스·블로그에 바로 게시합니다.</span></div></div>' +
+      '<div class="snippet-list mt-8" id="wb-snippets">' + snippetCardsHtml(v, "wb-snippet-copy") + '</div></div>';
+
+    // ③ 5단계 실행 체크리스트(완료율·진행 바) & 팀 공유용 마크다운 브리프 내보내기
+    var items = v.checklist || [];
+    html += '<div class="wb-step" id="wb-step-execution"><div class="section-head"><span class="section-num sim-num">③</span><h3 class="section-title" style="font-size:17px">5단계 실행 체크리스트 &amp; 팀 공유용 마크다운 브리프</h3><span class="badge badge-accent">완료율·진행 바</span></div>' +
+      '<div class="sim-progress-row"><strong>이번 주 실행 완료율</strong><span class="badge badge-accent" id="wb-progress">완료 0/' + items.length + '</span>' +
+      '<span class="sim-progress" id="wb-progress-track" role="progressbar" aria-label="체크리스트 완료율" aria-valuemin="0" aria-valuemax="' + items.length + '" aria-valuenow="0"><span id="wb-progress-bar" style="width:0%"></span></span>' +
+      '<button type="button" class="btn btn-sm btn-ghost" id="wb-reset">체크 초기화</button></div>' +
+      '<p class="card-sub" style="margin:0 0 8px">1순위부터 순서대로 이번 주에 처리하세요. 체크 상태는 이 브라우저(localStorage)에 자동 저장되어 다시 열어도 유지됩니다.</p>' +
+      '<ol class="sim-checklist" id="wb-checklist">' + checklistItemsHtml(v, "wb-check") + '</ol>' +
+      '<div class="pb-report-bar mt-16"><div><strong>팀 공유용 마크다운 브리프</strong><span class="hint"> 처방 요약·5단계 체크리스트·격차 표·FAQ 문구를 마크다운으로 복사하거나 .md로 저장합니다.</span></div>' +
+      '<div class="pb-buttons"><button type="button" class="btn btn-sm" id="wb-copy-md">📋 팀 공유용 브리프 복사</button><button type="button" class="btn btn-sm btn-ghost" id="wb-download-md">⬇ .md 브리프 저장</button></div></div>' +
+      '<details class="pb-md mt-12"><summary>팀 공유용 마크다운 브리프 미리보기</summary><pre class="pb-md-pre" id="wb-md-preview">' + esc(v.markdown || "") + '</pre></details></div>';
+
+    html += '<details class="pb-md wb-tables mt-16"><summary>AI 모델별 · 출처 유형별 격차 상세 표 보기</summary>' + gapTablesHtml(v) + '</details>' +
+      '<p class="hint mt-12">측정 주차 ' + esc(ed.week_label || "") + ' (' + esc(ed.week_start || "") + ' 에디션) · 방법론 v' + esc(ed.methodology_version || "—") + ' · ' + (v.mode === "demo" ? "데모 모드(2026-51 공개 데이터)" : "실데이터 · GenRank.com API v2") + ' · 출처: GenRank.com</p>' +
+      '<div class="hero-cta mt-12" style="margin-bottom:0"><a class="btn btn-sm" href="#/category/' + safeId(cat.key || "") + '?brand=' + safeId(b.name || "") + '&rival=' + safeId(r.name || "") + '&sim=1">📊 ' + esc(cat.name_ko || "") + ' 전체 레이더·근거 데이터 보기 →</a>' +
+      '<button type="button" class="btn btn-sm btn-ghost" id="wb-verify-btn">🔍 API v2 대조 검증</button></div>';
+    return html;
+  }
+
+  function bindWorkbenchBodyEvents(v) {
+    var body = document.getElementById("wb-body");
+    if (!body) return;
+    var key = simStorageKey(v);
+    var checks = Array.prototype.slice.call(body.querySelectorAll(".wb-check"));
+    function updateProgress(write) {
+      var done = 0, ids = [];
+      checks.forEach(function (cb) {
+        if (cb.checked) { done++; ids.push(cb.getAttribute("data-item-id")); }
+      });
+      body.querySelectorAll(".sim-item").forEach(function (li) {
+        var cb = li.querySelector(".wb-check");
+        if (cb) li.classList.toggle("done", !!cb.checked);
+      });
+      var pr = document.getElementById("wb-progress");
+      if (pr) pr.textContent = "완료 " + done + "/" + checks.length;
+      var bar = document.getElementById("wb-progress-bar");
+      if (bar) bar.style.width = (checks.length ? Math.round(done / checks.length * 100) : 0) + "%";
+      var track = document.getElementById("wb-progress-track");
+      if (track) track.setAttribute("aria-valuenow", String(done));
+      if (write !== false) simWriteChecked(key, ids);
+    }
+    var saved = simReadChecked(key);
+    checks.forEach(function (cb) {
+      if (saved.indexOf(cb.getAttribute("data-item-id")) >= 0) cb.checked = true;
+      cb.addEventListener("change", function () { updateProgress(true); });
+    });
+    updateProgress(false);
+    var reset = document.getElementById("wb-reset");
+    if (reset) reset.addEventListener("click", function () {
+      checks.forEach(function (cb) { cb.checked = false; });
+      simWriteChecked(key, []);
+      updateProgress(true);
+      toast("체크리스트를 초기화했습니다");
+    });
+    var copyMd = document.getElementById("wb-copy-md");
+    if (copyMd) copyMd.addEventListener("click", function () { copyTextToClipboard(v.markdown || "", "팀 공유용 마크다운 브리프를 복사했습니다"); });
+    var dl = document.getElementById("wb-download-md");
+    if (dl) dl.addEventListener("click", function () {
+      var name = "genrank-brief-" + (((v.category || {}).key) || "category") + "-" + ((v.brand || {}).name || "brand") + "-vs-" + ((v.rival || {}).name || "rival") + "-" + ((((v.edition || {}).week_label) || "")) + ".md";
+      downloadTextFile(name, v.markdown || "");
+      toast(".md 공략 브리프를 저장했습니다");
+    });
+    body.querySelectorAll(".wb-snippet-copy").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-snippet");
+        var snip = (v.snippets || []).filter(function (s) { return s.id === id; })[0];
+        if (snip) copyTextToClipboard("Q. " + snip.question + "\nA. " + snip.answer, "맞춤 문구를 복사했습니다");
+      });
+    });
+    var wbVerify = document.getElementById("wb-verify-btn");
+    if (wbVerify) wbVerify.addEventListener("click", function () {
+      openVerifyModal({ categoryKey: (v.category || {}).key, brand: (v.brand || {}).name || "", rival: (v.rival || {}).name || "" });
+    });
   }
 
   function renderHomeHighlights(home) {
@@ -327,61 +620,12 @@
     if (!hero) return;
     var eyebrow = hero.querySelector(".hero-eyebrow");
     if (eyebrow && home.mode === "demo") {
-      eyebrow.textContent = "GenRank.com API v2 · 데모 모드 (2026-51 공개 데이터)";
+      eyebrow.textContent = eyebrow.textContent + " · 데모 모드 (2026-51 공개 데이터)";
     }
   }
-
   /* ------------------------------------------------- v3: 홈 주간 체크 카드·대결 카드 */
   function simDeepLink(key, a, b) {
     return "#/category/" + safeId(key) + "?brand=" + safeId(a) + "&rival=" + safeId(b) + "&sim=1";
-  }
-
-  function renderWeeklyCheckCard(home) {
-    var hl = home.highlights || {};
-    var hw = hl.week || home.week || {};
-    var shifts = (hl.consensus_shifts || []).filter(function (s) {
-      return !!s.verdict_changed || (s.prev_share !== null && s.prev_share !== undefined && Math.abs(s.delta_share || 0) >= 0.01);
-    });
-    var shiftDetail = shifts.length ? shifts.map(function (s) {
-      var q = s.question_text || "";
-      return (q ? "‘" + q.slice(0, 14) + (q.length > 14 ? "…" : "") + "’ " : "") + (s.verdict_changed ? (s.prev_verdict || "—") + "→" + (s.verdict || "—") + " " + pct(s.share) : pct(s.share));
-    }).join(" · ") : "이번 주 합의 변화 없음";
-    var topNames = (hl.items || []).slice(0, 3).map(function (it) { return it.brand.name; }).join(" · ");
-    var cats = (home.samples || {}).categories || [];
-    var c0 = cats[0] || { key: "places-cafes", name_ko: "카페 및 베이커리" };
-    var c1 = cats[1] || { key: "services-restaurant-brands", name_ko: "외식 프랜차이즈" };
-    var weekLabel = hw.week_label || (home.week && home.week.week_label) || "";
-    var weekStart = hw.week_start || (home.week && home.week.week_start) || "";
-    return '<div class="hero-weekly" id="hero-weekly-card" aria-label="이번 주 마케터 체크 카드">' +
-      '<div class="hw-head"><strong>✅ 이번 주 마케터 체크 카드</strong><span class="hw-week">' + esc(weekLabel) + ' · ' + esc(weekStart) + ' 에디션</span></div>' +
-      '<div class="hw-grid">' +
-      '<a class="hw-item" href="#home-highlights"><span class="hw-step">STEP 1 · 이번 주 변화</span><span class="hw-title">' + (shifts.length ? 'AI 1순위 합의 변화 ' + shifts.length + '건 확인' : '이번 주 합의 변화 점검 (변동 없음)') + '</span><span class="hw-detail">' + esc(shiftDetail) + (topNames ? ' · 순위 변화 TOP: ' + esc(topNames) : '') + '</span></a>' +
-      '<a class="hw-item" href="' + simDeepLink(c0.key, "이디야", "컴포즈커피") + '"><span class="hw-step">STEP 2 · 경쟁 브랜드 공략</span><span class="hw-title">내 브랜드 vs 목표 경쟁 브랜드 1:1 시뮬레이터</span><span class="hw-detail">어느 AI 모델·출처 유형을 먼저 보강할지 우선순위 체크리스트와 맞춤 문구를 생성</span></a>' +
-      '<a class="hw-item" href="' + simDeepLink(c1.key, "버거킹", "맘스터치") + '"><span class="hw-step">STEP 3 · 이번 주 실행</span><span class="hw-title">처방 체크리스트 처리 + 맞춤 문구 복사</span><span class="hw-detail">체크 상태는 브라우저에 저장되고, 다음 주 월요일 새 에디션에서 다시 확인</span></a>' +
-      '</div>' +
-      '<p class="hw-foot">측정 주차 ' + esc(weekLabel) + ' (에디션 ' + esc(weekStart) + ') · ' + (home.demo ? '데모 모드(2026-51 공개 데이터)' : '실데이터 · GenRank.com API v2') + ' · 출처: GenRank.com</p>' +
-      '</div>';
-  }
-
-  function renderHomeMatchups(home) {
-    var cats = (home.samples || {}).categories || [];
-    var c0 = cats[0] || { key: "places-cafes", name_ko: "카페 및 베이커리" };
-    var c1 = cats[1] || { key: "services-restaurant-brands", name_ko: "외식 프랜차이즈" };
-    var matchups = [
-      { key: c0.key, cat: c0.name_ko, a: "이디야", b: "컴포즈커피", desc: "카페 1위 vs 8위 — 어느 AI 모델·출처 유형을 먼저 보강해야 하나" },
-      { key: c1.key, cat: c1.name_ko, a: "버거킹", b: "맘스터치", desc: "외식 1위 vs 3위 — 1순위 탈환과 언론 출처 보강 처방" },
-      { key: c0.key, cat: c0.name_ko, a: "더벤티", b: "컴포즈커피", desc: "저가 커피 경쟁 — 커뮤니티 출처(a-ha.io) 격차 공략" },
-      { key: c1.key, cat: c1.name_ko, a: "교촌치킨", b: "BBQ", desc: "치킨 1순위 경합 — 출처 쏠림(fchamall.com) 격차 공략" }
-    ];
-    var cards = matchups.map(function (m) {
-      return '<a class="matchup-card" href="' + simDeepLink(m.key, m.a, m.b) + '"><div class="matchup-teams"><span>' + esc(m.a) + '</span><span class="matchup-vs">VS</span><span>' + esc(m.b) + '</span></div>' +
-        '<div class="matchup-meta">' + esc(m.cat) + ' · ' + esc(m.desc) + '</div><div class="matchup-cta">1:1 공략 시뮬레이터 열기 →</div></a>';
-    }).join("");
-    return '<section class="section mt-16" id="home-simulator" aria-label="실행 플레이북과 경쟁 브랜드 1:1 공략 시뮬레이터">' +
-      '<div class="section-head"><span class="section-num sim-num">1:1</span><h2 class="section-title">실행 플레이북 &amp; 경쟁 브랜드 1:1 공략 시뮬레이터</h2><span class="badge badge-teal">핵심 흐름</span></div>' +
-      '<p class="section-desc" style="margin-left:0">일반 순위표가 아닙니다. 내 브랜드와 목표 경쟁 브랜드를 고르면 <strong>어느 AI 모델·어떤 인용 출처 유형을 먼저 보강해야 격차가 줄어드는지</strong> 우선순위 실행 체크리스트(체크 상태 브라우저 유지)와 맞춤 문구를 바로 생성합니다. 아래는 실제 2026-52 데이터로 바로 열어볼 수 있는 브랜드 쌍입니다.</p>' +
-      '<div class="matchup-grid mt-12">' + cards + '</div>' +
-      '<div class="pb-report-bar mt-12"><div><strong>API v2 실데이터 대조 검증</strong><span class="hint"> 화면 수치와 GenRank API v2 원문 필드(edition · score · mention_rate · lift)를 지금 화면에서 바로 대조합니다.</span></div><button type="button" class="btn btn-sm" id="home-verify-btn">🔍 대조 검증 패널 열기</button></div></section>';
   }
 
   /* ------------------------------------------------- v3: API v2 대조 검증 모달 */
@@ -514,7 +758,7 @@
       if (seq !== requestSeq) return;
       state.categoryData = data;
       state.sim = data.versus || null;
-      document.title = data.category.name_ko + " · AI 편향·합의 레이더";
+      document.title = data.category.name_ko + " · 경쟁사 AI 공략 워크벤치";
       updateWeekFromEdition(data.edition);
       renderCategoryView(data, params || {});
     }).catch(function (err) {
@@ -530,8 +774,8 @@
   function renderCategoryView(d, params) {
     var cat = d.category, ed = d.edition || {};
     var html = "";
-    html += '<div class="page-head"><div class="crumbs"><a href="#/">홈</a> › 카테고리 레이더</div>' +
-      '<h1 class="page-title">' + esc(cat.name_ko) + " <span class='muted' style='font-size:.6em;font-weight:700'>AI 추천 격차 · 실행 플레이북</span></h1>" +
+    html += '<div class="page-head"><div class="crumbs"><a href="#/">홈</a> › 경쟁사 공략 워크벤치</div>' +
+      '<h1 class="page-title">' + esc(cat.name_ko) + " <span class='muted' style='font-size:.6em;font-weight:700'>경쟁사 AI 공략 · 처방·체크리스트·문구</span></h1>" +
       '<div class="page-meta"><span class="pill pill-week">측정 주차 ' + esc(ed.week_label || "") + " · " + esc(ed.week_start || "") + " 에디션</span>" +
       "<span class='pill pill-ghost'>방법론 v" + esc(ed.methodology_version || "—") + "</span>" +
       "<span class='pill pill-ghost'>브랜드 " + num(cat.brands) + "개</span><span class='pill pill-ghost'>질문 " + num(cat.questions) + "개</span>" +
@@ -546,30 +790,31 @@
     html += '<div class="mt-16">' + partialAlerts(d.partial) + "</div>";
 
     html += '<nav class="action-nav" aria-label="화면 바로가기">' +
-      '<a class="primary" href="#section-simulator">⚔ 1:1 공략 시뮬레이터</a>' +
-      '<a href="#section-playbook">🧭 실행 플레이북(GEO)</a>' +
-      '<a href="#section-consensus">📊 진단 대시보드</a>' +
+      '<button type="button" class="primary nav-scroll" data-target="section-simulator">⚔ 경쟁사 1:1 공략 워크벤치</button>' +
+      '<button type="button" class="nav-scroll" data-target="section-playbook">🧭 실행 플레이북(GEO)</button>' +
+      '<button type="button" class="nav-scroll" data-target="evidence-details">📊 근거 데이터·5종 진단 표 보기</button>' +
       '<button type="button" class="pill pill-verify" id="cat-verify-btn-inline">🔍 API v2 실데이터 대조 검증</button></nav>';
 
-    // 3차 개선: 핵심 워크플로우 — 경쟁 브랜드 1:1 공략 시뮬레이터 → 실행 플레이북 → 진단 데이터
+    // v4: 첫 화면 핵심 워크플로우 — 경쟁사 1:1 공략(처방·문구·5단계 체크리스트·브리프) → 실행 플레이북 → (접이식) 근거 데이터
     html += renderSimulatorSection(d);
     html += renderPlaybookSection(d);
 
-    html += '<div class="diag-head mt-16"><h2>📊 진단 대시보드 — 실행 허브의 근거 데이터</h2><p>위 1:1 시뮬레이터와 실행 플레이북이 어떤 수치에서 나왔는지 원본 진단(합의·언급 지형·인용 출처·모멘텀·동시 언급)을 확인합니다.</p></div>';
+    var evidenceInner = "";
+    evidenceInner += '<div class="diag-head mt-16"><h2>📊 근거 데이터 — 5종 진단(합의·언급 지형·인용 출처·모멘텀·동시 언급)</h2><p>위 1:1 공략 처방과 실행 플레이북이 어떤 수치에서 나왔는지 원본 진단과 API v2 원문 대조를 확인합니다.</p></div>';
 
     // 요약 인사이트 (버튼으로 만들어 해시 라우팅과 충돌하지 않게 섹션으로 스크롤)
     if (d.insights && d.insights.length) {
-      html += '<section class="mt-16 insight-grid" aria-label="레이더 요약">' + d.insights.map(function (i) {
+      evidenceInner += '<section class="mt-16 insight-grid" aria-label="레이더 요약">' + d.insights.map(function (i) {
         var target = String(i.anchor || "").replace(/^#/, "");
         return '<button type="button" class="insight" data-target="' + esc(target) + '"><span class="insight-top"><span class="insight-label">' + esc(i.label) + '</span><span class="insight-badge">' + esc(i.badge) + "</span></span>" +
           '<span class="insight-title">' + esc(i.title) + '</span><span class="insight-detail">' + esc(i.detail) + "</span></button>";
       }).join("") + "</section>";
     }
 
-    html += '<div class="stack-lg mt-16">';
+    evidenceInner += '<div class="stack-lg mt-16">';
 
     // 1. 합의 vs 편향
-    html += '<section class="section card" id="section-consensus">' +
+    evidenceInner += '<section class="section card" id="section-consensus">' +
       '<div class="section-head"><span class="section-num">1</span><h2 class="section-title">AI 합의 vs 편향 진단</h2></div>' +
       '<p class="section-desc">같은 질문에 AI 서비스 6곳이 같은 1순위를 골랐는지, 브랜드마다 어느 AI에서 강하고 약한지 봅니다. 질문을 바꾸면 다른 질문의 합의도까지 확인할 수 있습니다.</p>' +
       '<div class="control-row"><label class="control-label" for="focus-question">질문 선택</label>' +
@@ -580,19 +825,23 @@
       '<div id="consensus-body">' + renderQuestionDetail(d.focus_question) + "</div></section>";
 
     // 2. AI 서비스별 언급 지형
-    html += renderMentionsSection(d);
+    evidenceInner += renderMentionsSection(d);
 
     // 3. 인용 출처 영향력 역추적
-    html += renderSourcesSection(d);
+    evidenceInner += renderSourcesSection(d);
 
     // 4. 4주 모멘텀
-    html += renderMomentumSection(d);
+    evidenceInner += renderMomentumSection(d);
 
     // 5. 동시 언급 지도
-    html += renderComentionsSection(d);
+    evidenceInner += renderComentionsSection(d);
 
-    html += "</div>";
-    html += '<p class="hint mt-16">측정 주차 ' + esc(ed.week_label || "") + " (" + esc(ed.week_start || "") + " 에디션) · 출처: GenRank.com. 합의도·편향·모멘텀·출처 쏠림(lift)은 GenRank.com 공개 카운트로 이 서비스가 자체 계산한 지표입니다.</p>";
+    evidenceInner += "</div>";
+    evidenceInner += '<p class="hint mt-16">측정 주차 ' + esc(ed.week_label || "") + " (" + esc(ed.week_start || "") + " 에디션) · 출처: GenRank.com. 합의도·편향·모멘텀·출처 쏠림(lift)은 GenRank.com 공개 카운트로 이 서비스가 자체 계산한 지표입니다.</p>";
+
+    html += '<details class="evidence-details" id="evidence-details">' +
+      '<summary><span class="evidence-summary-title">근거 데이터·API 원문 대조 보기</span> <span class="evidence-summary-sub">5종 진단 표(합의·언급 지형·인용 출처·4주 모멘텀·동시 언급)와 API v2 원문 대조</span></summary>' +
+      '<div class="evidence-body">' + evidenceInner + "</div></details>";
 
     view.innerHTML = html;
     bindCategoryEvents(d);
@@ -634,9 +883,9 @@
 
   function renderSimulatorSection(d) {
     var v = d.versus || {};
-    var html = '<section class="section card simulator" id="section-simulator" aria-label="경쟁 브랜드 1:1 공략 시뮬레이터">' +
-      '<div class="section-head"><span class="section-num sim-num">1:1</span><h2 class="section-title">실행 플레이북 — 경쟁 브랜드 1:1 공략 시뮬레이터</h2><span class="badge badge-teal">핵심 워크플로우</span></div>' +
-      '<p class="section-desc">일반 순위표가 아니라 <strong>내 브랜드 vs 목표 경쟁 브랜드</strong>를 고르면, <strong>어느 AI 모델과 어떤 인용 출처 유형을 우선 보강해야 격차가 줄어드는지</strong> 우선순위 실행 체크리스트(브라우저에 체크 상태 유지)와 맞춤 문구를 바로 생성합니다.</p>';
+    var html = '<section class="section card simulator" id="section-simulator" aria-label="경쟁사 1:1 공략 워크벤치">' +
+      '<div class="section-head"><span class="section-num sim-num">1:1</span><h2 class="section-title">경쟁사 1:1 공략 워크벤치 — 이번 주 처방·체크리스트·문구</h2><span class="badge badge-teal">핵심 워크플로우</span></div>' +
+      '<p class="section-desc">일반 순위표가 아니라 <strong>내 브랜드 vs 목표 경쟁사</strong>를 고르면, <strong>어느 AI 모델과 어떤 인용 출처 유형을 우선 보강해야 격차가 줄어드는지</strong> 우선순위 실행 체크리스트(브라우저에 체크 상태 유지)와 맞춤 문구를 바로 생성합니다. 5종 진단 표는 아래 <strong>「근거 데이터·API 원문 대조 보기」</strong>를 펼치면 확인할 수 있습니다.</p>';
     if (!v || v.available === false) {
       html += '<div class="empty-note">' + esc((v && v.note) || "이 카테고리에서는 1:1 시뮬레이터를 만들 수 없습니다.") + "</div></section>";
       return html;
@@ -667,50 +916,10 @@
       '<div class="sim-stat"><span class="sim-stat-label">핵심 질문 1순위 AI 수</span><span class="sim-stat-value">나 ' + num(b.first_pick_count, 0) + '곳 vs 경쟁 ' + num(r.first_pick_count, 0) + '곳</span><p class="sim-stat-text">‘' + esc(q.text || "") + '’ · ' + esc(q.verdict || "—") + ' ' + pct(q.agree_weight_share) + ' · 1순위 합의 ' + esc(q.consensus_pick || "—") + '</p></div>' +
       '</div>';
 
-    var pm = v.priority_model, pt = v.priority_type;
-    html += '<div class="sim-prio-grid mt-12">';
-    if (pm) {
-      var maxM = Math.max(pm.my_rate || 0, pm.rival_rate || 0, 0.01);
-      html += '<div class="sim-prio" id="sim-prio-model"><span class="sim-prio-label">① 우선 보강 AI 모델</span><strong class="sim-prio-value">' + esc(pm.name) + '</strong>' +
-        '<span class="sim-prio-gap ' + esc(pm.status) + '">' + esc(b.name) + ' ' + pct(pm.my_rate, 1) + ' vs ' + esc(r.name) + ' ' + pct(pm.rival_rate, 1) + ' · ' + (pm.gap_pp >= 0 ? '+' : '') + esc(pm.gap_pp) + '%p (' + (pm.status === "behind" ? '뒤짐 → 보강' : (pm.status === "ahead" ? '앞섬 → 방어' : '동률')) + ')</span>' +
-        '<div class="sim-bars">' + simBarRow(b.name, pm.my_rate, maxM, "") + simBarRow(r.name, pm.rival_rate, maxM, "rival") + '</div>' +
-        (pm.channels && pm.channels.length ? '<div class="type-bars">' + pm.channels.map(function (c) { return '<span class="type-chip">' + esc(c) + '</span>'; }).join("") + '</div>' : '') +
-        '<p class="hint">' + esc(pm.name) + ' 가중치 ' + esc(pm.weight) + '% · 핵심 질문 인용 출처를 우선 공략 채널로 제안합니다.</p></div>';
-    }
-    if (pt) {
-      var maxT = Math.max(pt.my_share || 0, pt.rival_share || 0, pt.category_share || 0, 0.01);
-      html += '<div class="sim-prio" id="sim-prio-type"><span class="sim-prio-label">② 우선 보강 인용 출처 유형</span><strong class="sim-prio-value">' + esc(pt.label) + '</strong>' +
-        '<span class="sim-prio-gap ' + esc(pt.status === "behind" ? "behind" : (pt.gap_pp > 0 ? "ahead" : "")) + '">' + esc(b.name) + ' ' + pct(pt.my_share, 1) + ' vs ' + esc(r.name) + ' ' + pct(pt.rival_share, 1) + ' · 카테고리 평균 ' + pct(pt.category_share, 1) + ' (' + (pt.gap_pp >= 0 ? '+' : '') + esc(pt.gap_pp) + '%p)</span>' +
-        '<div class="sim-bars">' + simBarRow(b.name, pt.my_share, maxT, "") + simBarRow(r.name, pt.rival_share, maxT, "rival") + simBarRow("카테고리", pt.category_share, maxT, "") + '</div>' +
-        (pt.channels && pt.channels.length ? '<div class="type-bars">' + pt.channels.map(function (c) { return '<span class="type-chip">' + esc(c) + '</span>'; }).join("") + '</div>' : '') +
-        '<p class="hint">부족분 = 경쟁 브랜드 대비 + 0.5×카테고리 평균 대비 부족분이 가장 큰 유형입니다.</p></div>';
-    }
-    html += '</div>';
+    html += priorityCardsHtml(v, "sim");
 
-    // AI 모델별 표
-    html += '<h3 class="card-title mt-16" style="font-size:15px">AI 모델별 언급률 격차 — 어느 모델부터 보강하나</h3>' +
-      '<p class="card-sub">최근 4주 모델별 답변에서 브랜드가 언급된 비율입니다. 격차 = 내 브랜드 − 경쟁 브랜드(%p). 음수(뒤짐)가 큰 모델부터 처방에 배치했습니다.</p>' +
-      '<div class="table-wrap mt-8"><table class="data"><thead><tr><th>AI 모델</th><th class="num">가중치</th><th class="num">' + esc(b.name) + '</th><th class="num">' + esc(r.name) + '</th><th class="num">격차</th><th>판정</th></tr></thead><tbody>' +
-      (v.model_gaps || []).map(function (g) {
-        var focus = pm && g.model_id === pm.model_id;
-        var mark = g.status === "behind" ? '<span class="badge badge-down">보강</span>' : (g.status === "ahead" ? '<span class="badge badge-up">앞섬</span>' : '<span class="badge badge-flat">동률</span>');
-        return '<tr class="' + (focus ? 'is-focus' : '') + '"><td class="name">' + esc(g.name) + (focus ? ' <span class="badge badge-accent">1순위</span>' : '') + '</td><td class="num">' + esc(g.weight) + '%</td>' +
-          '<td class="num">' + pct(g.my_rate, 1) + ' <span class="muted small">(' + num(g.my_mentions, 0) + '/' + num(g.my_trials, 0) + ')</span></td>' +
-          '<td class="num">' + pct(g.rival_rate, 1) + ' <span class="muted small">(' + num(g.rival_mentions, 0) + '/' + num(g.rival_trials, 0) + ')</span></td>' +
-          '<td class="num">' + simGapBadge(g.gap_pp) + '</td><td>' + mark + '</td></tr>';
-      }).join("") + '</tbody></table></div><p class="hint table-hint">← 좌우로 밀어서 표 전체를 볼 수 있습니다.</p>';
-
-    // 출처 유형별 표
-    html += '<h3 class="card-title mt-16" style="font-size:15px">인용 출처 유형별 격차 — 어떤 출처 유형부터 보강하나</h3>' +
-      '<p class="card-sub">브랜드를 언급한 답변이 인용한 출처를 유형별로 묶은 비중입니다(최근 4주). 카테고리 평균과도 비교합니다.</p>' +
-      '<div class="table-wrap mt-8"><table class="data"><thead><tr><th>출처 유형</th><th class="num">' + esc(b.name) + '</th><th class="num">' + esc(r.name) + '</th><th class="num">카테고리 평균</th><th class="num">격차(나−경쟁)</th><th>판정</th></tr></thead><tbody>' +
-      (v.source_types || []).map(function (t) {
-        var focus = pt && t.type === pt.type;
-        var mark = t.status === "behind" ? '<span class="badge badge-down">보강</span>' : (t.status === "ahead" ? '<span class="badge badge-up">앞섬</span>' : '<span class="badge badge-flat">동률</span>');
-        return '<tr class="' + (focus ? 'is-focus' : '') + '"><td class="name">' + esc(t.label) + (focus ? ' <span class="badge badge-accent">1순위</span>' : '') + '</td>' +
-          '<td class="num">' + pct(t.my_share, 1) + '</td><td class="num">' + pct(t.rival_share, 1) + '</td><td class="num">' + pct(t.category_share, 1) + '</td>' +
-          '<td class="num">' + simGapBadge(t.gap_pp) + '</td><td>' + mark + '</td></tr>';
-      }).join("") + '</tbody></table></div><p class="hint table-hint">← 좌우로 밀어서 표 전체를 볼 수 있습니다.</p>';
+    // AI 모델별·출처 유형별 격차 표
+    html += gapTablesHtml(v);
 
     // 체크리스트
     var items = v.checklist || [];
@@ -718,25 +927,14 @@
       '<span class="sim-progress" aria-hidden="true"><span id="sim-progress-bar" style="width:0%"></span></span>' +
       '<button type="button" class="btn btn-sm btn-ghost" id="sim-reset">체크 초기화</button></div>' +
       '<p class="card-sub" style="margin:0 0 8px">1순위(AI 모델·출처 유형)부터 순서대로 이번 주에 처리하세요. 체크 상태는 이 브라우저(localStorage)에 자동 저장되어 다시 열어도 유지됩니다.</p>' +
-      '<ol class="sim-checklist" id="sim-checklist">' + items.map(function (p) {
-        return '<li class="sim-item" data-item-id="' + esc(p.id) + '"><label class="sim-item-head"><input type="checkbox" class="sim-check" data-item-id="' + esc(p.id) + '" aria-label="' + esc(p.kind_label + ' ' + p.title) + '">' +
-          '<span class="sim-item-num">' + esc(p.priority) + '</span><span class="sim-item-title">' + esc(p.title) + '</span><span class="badge badge-accent">' + esc(p.kind_label) + '</span></label>' +
-          '<div class="sim-item-body"><ul>' + (p.evidence || []).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join("") + '</ul>' +
-          '<div class="sim-action"><span class="control-label">이번 주 실행</span>' + esc(p.action) + '</div>' +
-          (p.channels && p.channels.length ? '<div class="type-bars">' + p.channels.map(function (c) { return '<span class="type-chip">' + esc(c) + '</span>'; }).join("") + '</div>' : '') +
-          '<p class="sim-metric"><strong>확인 지표</strong> ' + esc(p.metric) + '</p></div></li>';
-      }).join("") + '</ol>';
+      '<ol class="sim-checklist" id="sim-checklist">' + checklistItemsHtml(v, "sim-check") + '</ol>';
 
     // 공략 메모·맞춤 문구
     html += '<div class="pb-report-bar mt-16"><div><strong>공략 메모 · 맞춤 문구</strong><span class="hint"> 체크리스트·격차·문구를 마크다운으로 복사하거나 .md로 저장합니다.</span></div>' +
       '<div class="pb-buttons"><button type="button" class="btn btn-sm" id="sim-copy-md">📋 공략 메모 복사</button><button type="button" class="btn btn-sm btn-ghost" id="sim-download-md">⬇ .md 저장</button></div></div>' +
       '<h3 class="card-title mt-16" style="font-size:15px">내 브랜드 vs 경쟁 브랜드 맞춤 문구 <span class="badge badge-teal">복사해 게시</span></h3>' +
       '<p class="card-sub">GenRank.com 측정값만으로 만든 문구입니다. 대표 메뉴·가격·지점 같은 사실 정보만 실제 값으로 채워 게시하세요.</p>' +
-      '<div class="snippet-list mt-8">' + (v.snippets || []).map(function (s) {
-        return '<article class="snippet-card"><div class="snippet-head"><span class="badge badge-accent">' + esc(s.label) + '</span><button type="button" class="btn btn-sm btn-ghost sim-snippet-copy" data-snippet="' + esc(s.id) + '">복사</button></div>' +
-          '<div class="snippet-q">Q. ' + esc(s.question) + '</div><div class="snippet-a">A. ' + esc(s.answer) + '</div>' +
-          '<p class="hint">게시 추천 위치: ' + esc(s.where || "") + ' · ' + esc(s.note || "") + '</p></article>';
-      }).join("") + '</div>' +
+      '<div class="snippet-list mt-8">' + snippetCardsHtml(v, "sim-snippet-copy") + '</div>' +
       '<details class="pb-md mt-12"><summary>공략 메모 마크다운 미리보기 (복사·저장용)</summary><pre class="pb-md-pre" id="sim-md-preview">' + esc(v.markdown || "") + '</pre></details>';
     return html;
   }
@@ -1232,6 +1430,15 @@
   }
 
   function bindCategoryEvents(d) {
+    // 바로가기 버튼(해시 라우팅과 충돌하지 않도록 button + data-target 스크롤)
+    view.querySelectorAll(".nav-scroll[data-target]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = document.getElementById(btn.getAttribute("data-target"));
+        if (!target) return;
+        if (target.tagName === "DETAILS") target.open = true;
+        if (target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
     view.querySelectorAll(".insight[data-target]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var target = document.getElementById(btn.getAttribute("data-target"));
@@ -1388,7 +1595,7 @@
     return Promise.all([fetchJSON("/api/entities/" + encodeURIComponent(identifier) + "/radar"), ensureStatus()]).then(function (res) {
       var data = res[0];
       if (seq !== requestSeq) return;
-      document.title = data.entity.name + " · 브랜드 진단 · AI 편향·합의 레이더";
+      document.title = data.entity.name + " · 브랜드 진단 · 경쟁사 AI 공략 워크벤치";
       updateWeekFromEdition(data.edition);
       renderBrandView(data);
     }).catch(function (err) {

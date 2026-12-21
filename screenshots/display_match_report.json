@@ -1,7 +1,7 @@
 {
   "meta": {
-    "base": "https://genrank-ai-bias-radar.onrender.com",
-    "checked_at": "2026-12-21 13:45:42",
+    "base": "http://127.0.0.1:8816",
+    "checked_at": "2026-12-21 14:24:56",
     "mode": "live",
     "week_label": "2026-52",
     "week_start": "2026-12-20",
@@ -367,8 +367,8 @@
     },
     {
       "check": "플레이북: 마크다운 미리보기 = API markdown",
-      "expected": "3850자",
-      "actual": "미리보기 3850자",
+      "expected": "3860자",
+      "actual": "미리보기 3860자",
       "ok": true
     },
     {
@@ -379,14 +379,14 @@
     },
     {
       "check": "플레이북: 복사된 마크다운 = API markdown",
-      "expected": "3850자",
-      "actual": "클립보드 3850자 / API 3850자, 동일=True",
+      "expected": "3860자",
+      "actual": "클립보드 3860자 / API 3860자, 동일=True",
       "ok": true
     },
     {
       "check": "플레이북: 다운로드 .md = API markdown",
       "expected": "동일",
-      "actual": "genrank-playbook-places-cafes-컴포즈커피-2026-52.md (3850자)",
+      "actual": "genrank-playbook-places-cafes-컴포즈커피-2026-52.md (3860자)",
       "ok": true
     },
     {
@@ -487,14 +487,14 @@
     },
     {
       "check": "시뮬레이터: 마크다운 미리보기 = API markdown",
-      "expected": "4306자",
-      "actual": "미리보기 4306자",
+      "expected": "4350자",
+      "actual": "미리보기 4350자",
       "ok": true
     },
     {
       "check": "시뮬레이터: 복사된 공략 메모 = API markdown",
-      "expected": "4306자",
-      "actual": "클립보드 4306자 / API 4306자, 동일=True",
+      "expected": "4350자",
+      "actual": "클립보드 4350자 / API 4350자, 동일=True",
       "ok": true
     },
     {

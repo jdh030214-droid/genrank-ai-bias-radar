@@ -1,8 +1,32 @@
 {
-  "base": "https://genrank-ai-bias-radar.onrender.com",
+  "base": "http://127.0.0.1:8817",
   "label": "live",
-  "started": "2026-12-21 13:45:58",
+  "started": "2026-12-21 14:25:45",
   "checks": [
+    {
+      "check": "v4 정적 HTML: viewport width=device-width, initial-scale=1.0",
+      "expected": "meta viewport 포함",
+      "actual": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">",
+      "ok": true
+    },
+    {
+      "check": "v4 정적 HTML: 인라인 <style> 안에 @media (max-width: 680px) 핵심 반응형 CSS",
+      "expected": "@media (max-width: 680px) + 그리드/버튼 규칙",
+      "actual": "style 4084자, @media=True",
+      "ok": true
+    },
+    {
+      "check": "v4 정적 HTML: JS 실행 전 <body> 최상단에 서비스 한 줄 설명",
+      "expected": "경쟁사 대비 AI 추천 격차 1:1 분석 + 주간 AI 추천 공략 워크벤치",
+      "actual": "GenRank 경쟁사 AI 공략 워크벤치 카페·외식 브랜드 마케터를 위해 경쟁사 대비 AI 추천 격차를 1:1로 분석하고, 이번 주 바로 실행할 공략 체크리스트와 맞춤 홍보 문구를 만들어 주는 주간",
+      "ok": true
+    },
+    {
+      "check": "v4 정적 HTML: 작품명 = GenRank 경쟁사 AI 공략 워크벤치 (Weekly Rival Action Workbench)",
+      "expected": "제목에 작품명 포함",
+      "actual": "GenRank 경쟁사 AI 공략 워크벤치 — Weekly Rival Action Workbench",
+      "ok": true
+    },
     {
       "check": "desktop 홈: 가로 스크롤·요소 넘침·버튼 잘림 없음",
       "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
@@ -20,37 +44,145 @@
       "ok": true
     },
     {
-      "check": "홈: 주간 변화 하이라이트 카드 3개",
-      "expected": "3",
-      "actual": "3",
+      "check": "v4 홈: 최상단 서비스 한 줄 설명 표시",
+      "expected": "1:1 분석 + 공략 체크리스트·맞춤 홍보 문구",
+      "actual": "GenRank 경쟁사 AI 공략 워크벤치 카페·외식 브랜드 마케터를 위해 경쟁사 대비 AI 추천 격차를 1:1로 분석하고, 이번 주 바로 실행할 공략 체크리스트와",
       "ok": true
     },
     {
-      "check": "v3 홈 히어로: 대상 사용자(카페·외식·생활 브랜드 마케터) 배지",
-      "expected": "카페·외식·생활 브랜드 마케터를 위한 포함",
-      "actual": "🎯 카페·외식·생활 브랜드 마케터를 위한",
+      "check": "v4 홈 히어로: 실행 워크벤치 메시지",
+      "expected": "경쟁사보다 AI 추천에서 밀린 이유 → 실행 체크리스트",
+      "actual": "경쟁사보다 AI 추천에서 밀린 이유를, 이번 주 실행 체크리스트로 바꿉니다.",
       "ok": true
     },
     {
-      "check": "v3 홈 히어로: 매주 월요일 자동 갱신 이유 배지",
+      "check": "v4 홈 히어로: 대상 사용자(카페·외식 브랜드 마케터) 배지",
+      "expected": "카페·외식 브랜드 마케터를 위한 포함",
+      "actual": "🎯 카페·외식 브랜드 마케터를 위한",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 히어로: 매주 월요일 자동 갱신 이유 배지",
       "expected": "매주 월요일 새 에디션 자동 갱신 포함",
-      "actual": "🗓 매주 월요일 새 에디션마다 AI 추천 격차와 이번 주 실행 처방을 자동 갱신",
+      "actual": "🗓 매주 월요일 새 에디션마다 이번 주 공략 처방·체크리스트 자동 갱신",
       "ok": true
     },
     {
-      "check": "v3 홈: 주간 체크 카드 3단계",
-      "expected": "3",
-      "actual": "3개 · ['AI 1순위 합의 변화 2건 확인']",
+      "check": "v4 홈: 첫 화면에 순위표·진단 대시보드 비노출(접이식 details 닫힘)",
+      "expected": "details open=false, 보이는 table.data=0, 하이라이트 숨김",
+      "actual": "open=False, visibleTables=0, highlightsVisible=False",
       "ok": true
     },
     {
-      "check": "v3 홈: 1:1 공략 시뮬레이터 브랜드 쌍 카드",
+      "check": "v4 홈: 접이식 근거 데이터 summary 문구",
+      "expected": "'근거 데이터·API 원문 대조 보기' 포함",
+      "actual": "근거 데이터·API 원문 대조 보기 측정 주차·이번 주 순위 변화·AI 합의·카테고리 스냅샷·API v2 대조 검증",
+      "ok": true
+    },
+    {
+      "check": "v4 홈: ① 브랜드 선택 → ② 처방·FAQ 문구 → ③ 체크리스트·브리프 순서",
+      "expected": "controls<prescription<execution",
+      "actual": "order=True",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ①: 카테고리·내 브랜드·목표 경쟁사 1:1 선택 컨트롤",
+      "expected": "카테고리 2개, 브랜드 선택지 다수, 기본 쌍 선택",
+      "actual": "category=2, brand=50, rival=50, 이디야 (8위) vs 컴포즈커피 (1위)",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ①: 빠른 시작 브랜드 쌍 버튼 4개",
       "expected": "4",
       "actual": "4",
       "ok": true
     },
     {
-      "check": "desktop 카테고리 레이더: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "check": "v4 홈 ②: 이번 주 공략 처방(우선 보강 AI 모델·출처 유형) 즉시 생성",
+      "expected": "모델·유형 값 표시",
+      "actual": "모델=Naver AI Briefing, 유형=커뮤니티",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ②: AI별 타깃 FAQ·비교 문구 4종",
+      "expected": "4",
+      "actual": "4",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ③: 5단계 실행 체크리스트 + 완료율·진행 바",
+      "expected": "5개 · 완료 0/5",
+      "actual": "items=5, progress=완료 0/5",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ③: 체크 시 완료율·진행 바 갱신(1/5 → 20%)",
+      "expected": "완료 1/5, 20%",
+      "actual": "완료 1/5, 20%",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ③: 팀 공유용 마크다운 브리프 복사",
+      "expected": "공략 브리프 마크다운 전문",
+      "actual": "4350자, '# GenRank 경쟁사 AI 공략 브리프 (Weekly Rival Action Workben…'",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ③: 복사 후 토스트 안내",
+      "expected": "복사했습니다 포함",
+      "actual": "팀 공유용 마크다운 브리프를 복사했습니다",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ③: .md 브리프 파일 다운로드(내용=복사본)",
+      "expected": "*.md, 내용 동일",
+      "actual": "genrank-brief-places-cafes-이디야-vs-컴포즈커피-2026-52.md (4350자, 동일=True)",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ③: 체크리스트 체크 → 새로고침 후 유지(localStorage)",
+      "expected": "완료 1/5 유지",
+      "actual": "새로고침 완료 1/5, checked=True",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ③: 체크 초기화",
+      "expected": "완료 0/",
+      "actual": "완료 0/5",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ①: 브랜드 쌍 변경(더벤티 vs 이디야) → 처방 즉시 재계산",
+      "expected": "더벤티 vs 이디야 + 새 우선순위",
+      "actual": "모델=Naver AI Tab",
+      "ok": true
+    },
+    {
+      "check": "v4 홈 ①: 빠른 시작(버거킹 vs 맘스터치) → 카테고리 전환 + 처방 갱신",
+      "expected": "services-restaurant-brands · 버거킹 vs 맘스터치",
+      "actual": "services-restaurant-brands · 버거킹 vs 맘스터치",
+      "ok": true
+    },
+    {
+      "check": "v4 홈: '근거 데이터·API 원문 대조 보기' 펼치면 주간 변화 하이라이트 카드 3개",
+      "expected": "3",
+      "actual": "3",
+      "ok": true
+    },
+    {
+      "check": "v4 홈: API v2 실데이터 대조 모달(요약·≥30행·불일치 0)",
+      "expected": "항목 일치 · ≥30행 · 불일치 0",
+      "actual": "행 34, 불일치 0 · ✅ 화면 표시 수치 ↔ GenRank API v2 원문 대조 34 / 34 항목 일치 · 불일치 0건 외식 프랜차이즈 버거킹 ",
+      "ok": true
+    },
+    {
+      "check": "v4 홈: 대조 모달 닫기",
+      "expected": "hidden",
+      "actual": "True",
+      "ok": true
+    },
+    {
+      "check": "desktop 카테고리 워크벤치: 가로 스크롤·요소 넘침·버튼 잘림 없음",
       "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
       "actual": "scrollWidth=1440/vw=1440, offenders=0, clipped=0",
       "ok": true,
@@ -60,25 +192,37 @@
       }
     },
     {
-      "check": "desktop 카테고리 레이더: 콘솔·페이지 오류 0건",
+      "check": "desktop 카테고리 워크벤치: 콘솔·페이지 오류 0건",
       "expected": "0",
       "actual": "0",
       "ok": true
     },
     {
-      "check": "v3 카테고리: 1:1 시뮬레이터 → 실행 플레이북 → 진단 대시보드 순서",
-      "expected": "simulator<playbook<consensus",
+      "check": "v4 카테고리: 경쟁사 1:1 공략 → 실행 플레이북 → (접이식) 근거 데이터 순서",
+      "expected": "simulator<playbook<evidence-details",
       "actual": "order=True",
       "ok": true
     },
     {
-      "check": "v3 시뮬레이터: 우선 보강 AI 모델·출처 유형 카드 + 체크리스트 5개",
+      "check": "v4 카테고리: 5종 진단 표가 접이식 '근거 데이터·API 원문 대조 보기' 안에 숨겨져 있음",
+      "expected": "처음엔 닫힘 · 진단 미노출 · summary 문구",
+      "actual": "open=False, consensusVisible=False, summary=True",
+      "ok": true
+    },
+    {
+      "check": "v4 카테고리: 펼치면 5종 진단 섹션 모두 표시",
+      "expected": "5개 섹션 visible",
+      "actual": "{'consensus': True, 'bias': True, 'sources': True, 'momentum': True, 'comentions': True}",
+      "ok": true
+    },
+    {
+      "check": "v4 카테고리: 우선 보강 AI 모델·출처 유형 카드 + 체크리스트 5개",
       "expected": "모델·유형 값 + 5개",
       "actual": "모델=Claude Haiku 5.5, 유형=포털, items=5",
       "ok": true
     },
     {
-      "check": "v3 시뮬레이터: AI 모델별·출처 유형별 격차 표",
+      "check": "v4 카테고리: AI 모델별·출처 유형별 격차 표",
       "expected": "2개",
       "actual": "2",
       "ok": true
@@ -96,7 +240,7 @@
       "ok": true
     },
     {
-      "check": "플레이북: 브랜드 선택 변경(컴포즈커피→이디야)",
+      "check": "플레이북: 브랜드 선택 변경",
       "expected": "이디야",
       "actual": "컴포즈커피 (1위) → 이디야",
       "ok": true
@@ -104,7 +248,7 @@
     {
       "check": "플레이북: 마크다운 리포트 클립보드 복사",
       "expected": "마크다운 전문(제목·처방·출처 포함)",
-      "actual": "3599자, '# GenRank 실행 플레이북 — 이디야 (카페 및 베이커리)  - 측정 주차: …'",
+      "actual": "3609자, '# GenRank 실행 플레이북 — 이디야 (카페 및 베이커리)  - 측정 주차: …'",
       "ok": true
     },
     {
@@ -122,53 +266,53 @@
     {
       "check": "플레이북: .md 파일 다운로드(내용=복사본)",
       "expected": "*.md, 내용 동일",
-      "actual": "genrank-playbook-places-cafes-이디야-2026-52.md (3599자, 동일=True)",
+      "actual": "genrank-playbook-places-cafes-이디야-2026-52.md (3609자, 동일=True)",
       "ok": true
     },
     {
-      "check": "v3 시뮬레이터: 체크리스트 체크 → 새로고침 후 유지(localStorage)",
+      "check": "v4 카테고리: 체크리스트 체크 → 새로고침 후 유지(localStorage)",
       "expected": "완료 1/5 유지",
       "actual": "체크 후 완료 1/5 → 새로고침 완료 1/5, checked=True",
       "ok": true
     },
     {
-      "check": "v3 시뮬레이터: 체크 초기화",
+      "check": "v4 카테고리: 체크 초기화",
       "expected": "완료 0/",
       "actual": "완료 0/5",
       "ok": true
     },
     {
-      "check": "v3 시뮬레이터: 브랜드 쌍 변경(이디야 vs 컴포즈커피) → 우선 보강 모델·유형 갱신",
+      "check": "v4 카테고리: 브랜드 쌍 변경(이디야 vs 컴포즈커피) → 우선 보강 모델·유형 갱신",
       "expected": "이디야 vs 컴포즈커피 + 새 우선순위",
       "actual": "모델=Naver AI Briefing, 유형=커뮤니티",
       "ok": true
     },
     {
-      "check": "v3 시뮬레이터: 공략 메모 마크다운 클립보드 복사",
-      "expected": "1:1 공략 시뮬레이터 마크다운",
-      "actual": "4306자, '# GenRank 1:1 공략 시뮬레이터 — 이디야 vs 컴포즈커피 (카페 및 베이커리) …'",
+      "check": "v4 카테고리: 공략 메모 마크다운 클립보드 복사",
+      "expected": "공략 브리프 마크다운",
+      "actual": "4350자, '# GenRank 경쟁사 AI 공략 브리프 (Weekly Rival Action Workb…'",
       "ok": true
     },
     {
-      "check": "v3 대조 검증 모달: 요약·5개 그룹·30개 이상 항목 표시",
+      "check": "v4 대조 검증 모달: 요약·5개 그룹·30개 이상 항목 표시",
       "expected": "5개 그룹, ≥30행, 불일치 0",
       "actual": "그룹 5, 행 34, 불일치 0 · ✅ 화면 표시 수치 ↔ GenRank API v2 원문 대조 34 / 34 항목 일치 · 불일치 0건 카페 및 베이커리 이디야",
       "ok": true
     },
     {
-      "check": "v3 대조 검증 모달: 현재 화면 브랜드 쌍 + 일치 수 표시",
+      "check": "v4 대조 검증 모달: 현재 화면 브랜드 쌍 + 일치 수 표시",
       "expected": "이디야 vs 컴포즈커피 · 항목 일치",
       "actual": "✅ 화면 표시 수치 ↔ GenRank API v2 원문 대조 34 / 34 항목 일치 · 불일치 0건 카페 및 베이커리 이디야 vs 컴포즈커피",
       "ok": true
     },
     {
-      "check": "v3 대조 검증 모달: 원문 필드(edition·score·mention_rate·lift) 노출",
+      "check": "v4 대조 검증 모달: 원문 필드(edition·score·mention_rate·lift) 노출",
       "expected": "4종 필드 표시",
       "actual": "fields=True",
       "ok": true
     },
     {
-      "check": "v3 대조 검증 모달: 닫기",
+      "check": "v4 대조 검증 모달: 닫기",
       "expected": "hidden",
       "actual": "True",
       "ok": true
@@ -190,7 +334,7 @@
       "ok": true
     },
     {
-      "check": "mobile(390×844) 홈: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "check": "mobile(390×844) 홈 워크벤치: 가로 스크롤·요소 넘침·버튼 잘림 없음",
       "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
       "actual": "scrollWidth=390/vw=390, offenders=0, clipped=0",
       "ok": true,
@@ -200,13 +344,19 @@
       }
     },
     {
-      "check": "mobile(390×844) 홈: 콘솔·페이지 오류 0건",
+      "check": "mobile(390×844) 홈 워크벤치: 콘솔·페이지 오류 0건",
       "expected": "0",
       "actual": "0",
       "ok": true
     },
     {
-      "check": "mobile(390×844) 카테고리 레이더: 가로 스크롤·요소 넘침·버튼 잘림 없음",
+      "check": "mobile: 680px 미디어쿼리 반영 — 브랜드·경쟁사 선택 1열 스택",
+      "expected": "세로 스택",
+      "actual": "stack=True",
+      "ok": true
+    },
+    {
+      "check": "mobile(390×844) 카테고리 워크벤치: 가로 스크롤·요소 넘침·버튼 잘림 없음",
       "expected": "scrollWidth<=innerWidth, offenders=0, clipped=0",
       "actual": "scrollWidth=390/vw=390, offenders=0, clipped=0",
       "ok": true,
@@ -216,7 +366,7 @@
       }
     },
     {
-      "check": "mobile(390×844) 카테고리 레이더: 콘솔·페이지 오류 0건",
+      "check": "mobile(390×844) 카테고리 워크벤치: 콘솔·페이지 오류 0건",
       "expected": "0",
       "actual": "0",
       "ok": true
@@ -267,7 +417,7 @@
     }
   ],
   "brand_id": "246b178b-9833-47b1-96ca-60ce0df8aa0e",
-  "passed": 39,
-  "total": 39,
+  "passed": 64,
+  "total": 64,
   "ok": true
 }

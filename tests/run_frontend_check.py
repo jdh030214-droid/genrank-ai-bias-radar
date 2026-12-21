@@ -96,7 +96,8 @@ def _run_checks(quickjs) -> int:
     var elements = {};
     var document = {
       title: "",
-      getElementById: function (id) { return elements[id] || (elements[id] = new El(id)); }
+      getElementById: function (id) { return elements[id] || (elements[id] = new El(id)); },
+      addEventListener: function () {}
     };
     window.document = document;
     function fetch(url, opts) {
@@ -136,7 +137,7 @@ def _run_checks(quickjs) -> int:
     home_html = ctx.eval("document.getElementById('view').innerHTML")
     title = ctx.eval("document.title")
     print("HOME:", title, "| html chars:", len(home_html or ""))
-    for needle in ["AI 6곳은 같은 1등을 고를까", "GenRank.com", "원클릭 체험", "카페 및 베이커리"]:
+    for needle in ["GenRank 경쟁사 AI 공략 워크벤치 — 선택 → 처방 → 실행", "경쟁사 대비 AI 추천 격차를 1:1로 분석", "근거 데이터·API 원문 대조 보기", "카페 및 베이커리", "출처: GenRank.com"]:
         if needle not in (home_html or ""):
             errors.append(f"home missing: {needle}")
 

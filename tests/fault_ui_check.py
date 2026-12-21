@@ -206,7 +206,10 @@ def main() -> int:
             errs: list[str] = []
             page.on("pageerror", lambda e: errs.append(str(e)))
             page.goto(BASE + "/#/category/places-cafes", wait_until="networkidle", timeout=90000)
-            page.wait_for_selector("#section-comentions", timeout=60000)
+            page.wait_for_selector("#section-playbook .pb-card", timeout=60000)
+            # v4: 5종 진단 표는 접이식 '근거 데이터·API 원문 대조 보기' 안에 있다 → 펼쳐서 확인
+            page.locator("#evidence-details > summary").click()
+            page.wait_for_selector("#section-comentions", state="visible", timeout=60000)
             page.wait_for_timeout(500)
             banner = page.locator(".alert-amber").first
             banner_text = banner.inner_text() if banner.count() else ""
@@ -252,6 +255,8 @@ def main() -> int:
             page = ctx.new_page()
             page.goto(BASE + "/#/category/places-cafes", wait_until="networkidle", timeout=90000)
             page.wait_for_selector(".alert-amber", timeout=60000)
+            page.locator("#evidence-details > summary").click()
+            page.wait_for_selector("#section-comentions", state="visible", timeout=60000)
             page.wait_for_timeout(500)
             stext = page.locator(".alert-amber").first.inner_text()
             sdom = page.locator("body").inner_text()

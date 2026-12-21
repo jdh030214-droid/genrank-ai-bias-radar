@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GenRank AI 편향·합의 레이더 — 로컬 실행 진입점.
+"""GenRank 경쟁사 AI 공략 워크벤치 (Weekly Rival Action Workbench) — 로컬 실행 진입점.
 
 실행:
     python3 server.py
@@ -37,7 +37,7 @@ def main() -> int:
 
     mode_label = "데모 모드 (GENRANK_API_KEY 미설정)" if config.demo_mode else "실API 모드 (GENRANK_API_KEY 사용)"
     print("=" * 62)
-    print("  GenRank AI 편향·합의 레이더")
+    print("  GenRank 경쟁사 AI 공략 워크벤치 (Weekly Rival Action Workbench)")
     print(f"  모드   : {mode_label}")
     print(f"  주소   : http://localhost:{config.port}")
     print(f"  캐시   : {config.cache_dir / 'api'}")

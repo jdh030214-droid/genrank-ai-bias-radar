@@ -1,4 +1,4 @@
-"""경쟁 브랜드 1:1 공략 시뮬레이터 & API v2 실데이터 대조 검증 (순수 함수).
+"""경쟁사 1:1 공략 워크벤치(처방·체크리스트·브리프) & API v2 실데이터 대조 검증 (순수 함수).
 
 - build_rival_simulator(): 카테고리 레이더 페이로드에서 '내 브랜드 vs 목표 경쟁 브랜드'의
   AI 모델별·출처 유형별 격차를 계산해 우선순위 실행 체크리스트·맞춤 문구·마크다운을 만든다.
@@ -116,7 +116,7 @@ def _type_shares(source_brand: Optional[dict]) -> tuple[dict[str, float], dict[s
 # --------------------------------------------------------------------------- simulator
 def build_rival_simulator(radar: dict, brand_ref: Optional[str] = None,
                           rival_ref: Optional[str] = None) -> dict:
-    """내 브랜드 vs 목표 경쟁 브랜드 1:1 공략 시뮬레이터 페이로드.
+    """내 브랜드 vs 목표 경쟁사 1:1 공략 워크벤치 페이로드.
 
     brand_ref / rival_ref 가 목록에 없으면 LookupError (호출부에서 404).
     """
@@ -516,11 +516,11 @@ def build_rival_simulator(radar: dict, brand_ref: Optional[str] = None,
 
     # ------------------------------------------------------------- 마크다운 공략 메모
     md: list[str] = []
-    md.append(f"# GenRank 1:1 공략 시뮬레이터 — {brand_name} vs {rival_name} ({cat_name})")
+    md.append(f"# GenRank 경쟁사 AI 공략 브리프 (Weekly Rival Action Workbench) — {brand_name} vs {rival_name} ({cat_name})")
     md.append("")
     md.append(f"- 측정 주차: **{week_label}** ({week_start} 에디션) · 방법론 v{methodology or '—'}")
     md.append(f"- 데이터: {attribution} · GenRank.com API v2 ({'실시간 API v2 응답' if radar.get('mode') == 'live' else '데모 모드(2026-51 공개 입력)'})")
-    md.append("- 작성: AI 편향·합의 레이더가 GenRank.com 공개 카운트로 자동 생성한 자체 분석 메모(GenRank.com 공식 문서 아님)")
+    md.append("- 작성: GenRank 경쟁사 AI 공략 워크벤치가 GenRank.com 공개 카운트로 자동 생성한 자체 분석 브리프(GenRank.com 공식 문서 아님)")
     md.append("")
     md.append("## 1. 맞대결 요약")
     md.append(f"- 순위: {brand_name} {my_rank if my_rank is not None else '—'}위({_num1(my_score)}점) vs {rival_name} {rival_rank if rival_rank is not None else '—'}위({_num1(rival_score)}점)")

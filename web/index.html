@@ -2,15 +2,84 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>GenRank AI 편향·합의 레이더</title>
-  <meta name="description" content="AI 6곳은 같은 1등을 고를까? GenRank.com 데이터로 AI별 합의·편향, 인용 출처 영향력, 4주 모멘텀, 동시 언급 경쟁 지도를 한 화면에서 진단합니다.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>GenRank 경쟁사 AI 공략 워크벤치 — Weekly Rival Action Workbench</title>
+  <meta name="description" content="카페·외식 브랜드 마케터를 위해 경쟁사 대비 AI 추천 격차를 1:1로 분석하고, 이번 주 바로 실행할 공략 체크리스트와 맞춤 홍보 문구를 만들어 주는 주간 AI 추천 공략 워크벤치입니다. GenRank.com API v2 실데이터.">
   <meta name="theme-color" content="#151d47">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
+  <style>
+    /* v4.0 — 첫 화면·모바일 반응형 핵심 레이아웃 CSS를 정적 HTML에 직접 인라인 포함.
+       정적 HTML만 읽는 크롤러도 뷰포트 설정과 @media (max-width: 680px) 반응형 규칙을 즉시 확인할 수 있습니다.
+       (/styles.css 와 핵심 규칙을 동일하게 유지) */
+    html { -webkit-text-size-adjust: 100%; }
+    img, svg, video { max-width: 100%; height: auto; }
+    .topbar-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 22px 20px 56px; }
+    .service-oneliner { margin: 0; padding: 8px 16px; background: #10193f; color: #e6ecff; font-size: 13px; line-height: 1.5; text-align: center; border-bottom: 1px solid #2a376e; }
+    .service-oneliner-name { font-weight: 800; color: #ffd66b; margin-right: 8px; }
+    .workbench { border-color: #8fd8c8; }
+    .wb-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .wb-control { display: flex; flex-direction: column; gap: 4px; flex: 1 1 190px; min-width: 0; }
+    .wb-control .select { width: 100%; }
+    .wb-step { margin-top: 18px; }
+    .wb-h2h { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+    .wb-prio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .snippet-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.data { width: 100%; border-collapse: collapse; }
+    .sim-progress-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .sim-progress { flex: 1 1 140px; min-width: 80px; height: 9px; border-radius: 999px; background: #e3e8f1; overflow: hidden; }
+    .sim-progress > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0e9f8a, #3341d6); transition: width .2s ease; }
+    .evidence-details { margin-top: 18px; border: 1px solid #cbd3e2; border-radius: 14px; background: #fff; }
+    .evidence-details > summary { cursor: pointer; padding: 14px 16px; font-weight: 800; color: #2634b8; }
+    .evidence-body { padding: 0 16px 16px; }
+
+    /* ---------- 모바일(≤680px): 휴대폰 화면에 맞춰 글자가 읽히고 누를 수 있는 핵심 반응형 레이아웃 ---------- */
+    @media (max-width: 680px) {
+      body { font-size: 14.5px; }
+      .container { padding: 14px 13px 44px; }
+      .topbar-inner { padding: 8px 13px; }
+      .service-oneliner { padding: 8px 12px; font-size: 12px; line-height: 1.45; text-align: left; }
+      .service-oneliner-name { display: block; margin: 0 0 2px; }
+      .hero { padding: 24px 18px 22px; border-radius: 18px; }
+      .hero h1 { font-size: 24px; line-height: 1.25; }
+      .hero-lead { font-size: 14px; }
+      .hero-cta { flex-direction: column; }
+      .btn { width: 100%; }
+      .btn-sm, .chip { width: auto; }
+      .hero-cta .btn, .wb-controls .btn, .pb-buttons .btn { width: 100%; white-space: normal; }
+      .card { padding: 15px 14px; border-radius: 14px; }
+      .wb-controls { align-items: stretch; }
+      .wb-control { flex: 1 1 100%; }
+      .wb-swap { width: 100% !important; }
+      .wb-h2h { grid-template-columns: minmax(0, 1fr); }
+      .wb-prio-grid, .sim-scoreboard, .sim-prio-grid, .matchup-grid { grid-template-columns: minmax(0, 1fr); }
+      .snippet-list { grid-template-columns: minmax(0, 1fr); }
+      .sim-item-body { margin-left: 0; }
+      table.data { font-size: 12px; min-width: 560px; }
+      .evidence-details > summary { padding: 12px 13px; font-size: 13.5px; }
+      .evidence-body { padding: 0 13px 13px; }
+      .pill { font-size: 11px; padding: 3px 8px; }
+      #week-pill { display: none !important; }
+      .pb-report-bar { align-items: stretch; }
+      .pb-buttons { width: 100%; }
+      .modal { padding: 0; align-items: stretch; }
+      .modal-panel { width: 100%; max-height: 100vh; height: 100%; border-radius: 0; }
+      .modal-head { padding: 10px 12px; }
+      .modal-body { padding: 10px 12px 24px; }
+      .pill-verify { font-size: 10.5px; padding: 3px 7px; }
+      .sim-item-head { flex-wrap: wrap; }
+      .sim-item-title { flex: 1 1 200px; }
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <p class="service-oneliner" id="service-oneliner">
+    <span class="service-oneliner-name">GenRank 경쟁사 AI 공략 워크벤치</span>
+    <span class="service-oneliner-text">카페·외식 브랜드 마케터를 위해 경쟁사 대비 AI 추천 격차를 1:1로 분석하고, 이번 주 바로 실행할 공략 체크리스트와 맞춤 홍보 문구를 만들어 주는 주간 AI 추천 공략 워크벤치입니다.</span>
+  </p>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#/" aria-label="홈으로">
@@ -22,7 +91,7 @@
             <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>
           </svg>
         </span>
-        <span class="brand-name">AI 편향·합의 레이더</span>
+        <span class="brand-name">경쟁사 AI 공략 워크벤치</span>
       </a>
       <div class="topbar-meta">
         <button type="button" class="pill pill-verify" id="verify-open" aria-label="API v2 실데이터 대조 검증 열기">🔍 API v2 대조 검증</button>
@@ -40,7 +109,7 @@
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-source">출처: GenRank.com</div>
-      <p class="footer-note">GenRank.com 순위는 판매량·품질 순위가 아니라 AI 서비스 6곳(ChatGPT, 네이버 AI 브리핑, Claude, Gemini, 구글 AI 개요, 네이버 AI탭)이 같은 질문에 답하며 브랜드를 언급한 결과입니다. 합의·편향·모멘텀·출처 쏠림(lift) 지표는 GenRank.com이 공개한 카운트로 이 서비스가 자체 계산한 값이며, GenRank.com 공식 수치와 구분해 표시합니다. GenRank.com의 보증을 받은 서비스가 아닙니다.</p>
+      <p class="footer-note">GenRank 경쟁사 AI 공략 워크벤치(Weekly Rival Action Workbench) — GenRank.com 순위는 판매량·품질 순위가 아니라 AI 서비스 6곳(ChatGPT, 네이버 AI 브리핑, Claude, Gemini, 구글 AI 개요, 네이버 AI탭)이 같은 질문에 답하며 브랜드를 언급한 결과입니다. 합의·편향·모멘텀·출처 쏠림(lift) 지표와 1:1 격차·우선순위 처방은 GenRank.com이 공개한 카운트로 이 서비스가 자체 계산한 값이며, GenRank.com 공식 수치와 구분해 표시합니다. GenRank.com의 보증을 받은 서비스가 아닙니다.</p>
     </div>
   </footer>
 
